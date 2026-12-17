@@ -3,7 +3,7 @@ import type { EngineInterface, PluginOptions, Register, Timer } from 'claude-cod
 
 import type { ConnectorList, ContextInfo, MeterSettings, OtherSession, Routine, SettingRow, Window } from '../types'
 import { DEMO_ROWS, LIST_KEY, LIST_TRIES, fetchConnectorList, mcpTokensOf, serverOf, sessionsSetting, summarize } from './connectors'
-import { DEFAULTS, band, contextLevel, contextMessage, limitLevel, pane, tokenLevel } from './draw'
+import { DEFAULTS, band, contextLevel, contextMessage, isRed, limitLevel, pane, tokenLevel } from './draw'
 import type { Actions, Kit, View } from './draw'
 import { ROBOT_MS, effortLevel, robotKey, robotModel, type RobotLook, type RobotModel, type RobotState } from './robot'
 import {
@@ -597,7 +597,7 @@ async function finishRoutine($: EngineInterface, answer: string) {
   const what = r.task === 'close' ? 'Close session' : 'Start session'
   $.ui.toast(
     next.status === 'done'
-      ? `Session Pilot: ${T.routineDone(r.task === 'close')}`
+      ? `Session Pilot: ${T.routineDone(r.task === 'close', isRed(await read($, settings), await read($, context)))}`
       : `Session Pilot: ${T.routineNotDone(what, next.reason ?? T.seeReply)}`,
     { timeoutMs: 10000 },
   )

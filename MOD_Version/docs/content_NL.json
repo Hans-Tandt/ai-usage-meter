@@ -307,6 +307,10 @@
           "Alles is bewaard. Werk verder in deze sessie, of start een nieuwe voor je volgende taak."
         ],
         [
+          "✓ Je notities zijn bijgewerkt. Start nu een nieuwe sessie",
+          "Ook bij rood is alles bewaard, maar compaction is dichtbij: start een nieuwe sessie voor je volgende taak."
+        ],
+        [
           "✓ Alles is klaar om deze sessie te starten",
           "Claude heeft de bestanden gelezen. Begin aan je taak."
         ],
@@ -844,7 +848,7 @@
         ],
         [
           "Typ `/meter demo here 85` en stuur dan een bericht",
-          "Geen gele waarschuwing: de notities zijn bijgewerkt. `/meter demo here 93` toont nog wel rood; daarna `/meter demo off`"
+          "Geen gele waarschuwing: de notities zijn bijgewerkt. `/meter demo here 93` toont nog wel rood; klik daar op Close session: het eindigt met \"✓ Je notities zijn bijgewerkt. Start nu een nieuwe sessie\"; daarna `/meter demo off`"
         ],
         [
           "Open een nieuwe sessie in de testmap (die heeft nu CLAUDE.md). Typ `/meter demo here 85`, geef een kleine taak en wacht een minuut zonder te typen",

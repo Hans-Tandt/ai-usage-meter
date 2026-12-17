@@ -20,7 +20,8 @@ Claude Code. Your settings stay.
 **Changed**
 - **Carry on after your notes.** Once the notes are up to date you can keep working in the same session:
   Close session now ends with "✓ Your notes are up to date. Carry on here, or start a new session for the next
-  task", and after it the yellow warning waits until red.
+  task", and after it the yellow warning waits until red. At red it ends with "✓ Your notes are up to date.
+  Start a new session now": the notes are safe, but compaction is close.
 - **Two kinds of warning.** Near the compaction point: "update your session notes, then you can carry on here"
   (red: "update your notes and start a new session"). A large conversation: "each message re-sends them all, so
   start a new session at your next task": that is about your limits, nothing gets lost.

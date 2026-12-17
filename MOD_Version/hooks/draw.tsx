@@ -102,6 +102,12 @@ export function contextLevel(s: MeterSettings, pct: number, used?: number) {
   return Math.max(byPct, tokenLevel(s, used))
 }
 
+// Red now (by % or by tokens)? After Close session at red the notes are safe, but the session should
+// still end: compaction is close and the conversation is large, so the result says "start a new session".
+export function isRed(s: MeterSettings, c: ContextInfo | null | undefined) {
+  return c?.toCompact !== undefined && contextLevel(s, c.toCompact, c.tokens) === 2
+}
+
 export function tokenLevel(s: MeterSettings, used?: number) {
   if (used === undefined) return 0
   return s.tokenRed > 0 && used >= s.tokenRed ? 2 : s.tokenYellow > 0 && used >= s.tokenYellow ? 1 : 0
@@ -413,7 +419,7 @@ export function routineLine(v: View) {
       return {
         color: s.colorOk,
         pct: undefined,
-        text: r.task === 'close' ? L.safeToEnd : L.readyToStart,
+        text: r.task === 'close' ? (isRed(s, v.context) ? L.safeToEndRed : L.safeToEnd) : L.readyToStart,
       }
     case 'failed':
       return {

@@ -39,6 +39,7 @@ export type Strings = {
   waiting: (name: string) => string
   step: (name: string, step: number, total: number, pct: number, note?: string) => string
   safeToEnd: string
+  safeToEndRed: string // Close session done while the context is red: start a new session
   readyToStart: string
   notSafe: string
   notReady: string
@@ -128,7 +129,7 @@ export type Strings = {
   routineBusy: string
   promptMissing: (file: string) => string
   promptRefused: string
-  routineDone: (close: boolean) => string
+  routineDone: (close: boolean, red?: boolean) => string
   autoNotesStart: (pct: number) => string // the automatic notes begin
   routineNotDone: (what: string, reason: string) => string
   limitReset: (name: string, pct: number) => string
@@ -178,6 +179,7 @@ const EN: Strings = {
   waiting: name => `${name}: waiting for Claude to finish the current reply…`,
   step: (name, step, total, pct, note) => `${name}… step ${step} of ${total} · ${pct}%${note ? ` · ${note}` : ''}`,
   safeToEnd: '✓ Your notes are up to date. Carry on here, or start a new session for the next task',
+  safeToEndRed: '✓ Your notes are up to date. Start a new session now',
   readyToStart: '✓ Everything is ready to start this session',
   notSafe: "It's NOT safe to close this session",
   notReady: 'Not ready to start',
@@ -297,7 +299,7 @@ const EN: Strings = {
   promptMissing: file => `the prompt file ${file} is missing or has no prompt block.`,
   promptRefused: 'Claude Code did not take the prompt. Try again when Claude is idle.',
   autoNotesStart: pct => `${pct}% to compaction: updating your notes automatically (Close session)`,
-  routineDone: close => (close ? 'your notes are up to date. Carry on here, or start a new session for the next task.' : 'everything is ready to start this session.'),
+  routineDone: (close, red) => (close ? (red ? 'your notes are up to date. Start a new session now.' : 'your notes are up to date. Carry on here, or start a new session for the next task.') : 'everything is ready to start this session.'),
   routineNotDone: (what, reason) => `${what}: ${reason}. Check Claude's reply.`,
   limitReset: (name, pct) => `the ${name} has reset (${pct}% used).`,
   limitAt: (name, pct, red) => `${name} at ${pct}%.${red ? ' Finish what you are doing.' : ''}`,
@@ -346,6 +348,7 @@ const NL: Strings = {
   waiting: name => `${name}: wacht tot Claude het huidige antwoord afmaakt…`,
   step: (name, step, total, pct, note) => `${name}… stap ${step} van ${total} · ${pct}%${note ? ` · ${note}` : ''}`,
   safeToEnd: '✓ Je notities zijn bijgewerkt. Ga hier verder, of start een nieuwe sessie voor de volgende taak',
+  safeToEndRed: '✓ Je notities zijn bijgewerkt. Start nu een nieuwe sessie',
   readyToStart: '✓ Alles is klaar om deze sessie te starten',
   notSafe: 'Deze sessie afsluiten is NIET veilig',
   notReady: 'Niet klaar om te starten',
@@ -465,7 +468,7 @@ const NL: Strings = {
   promptMissing: file => `het promptbestand ${file} ontbreekt of heeft geen promptblok.`,
   promptRefused: 'Claude Code nam de prompt niet aan. Probeer opnieuw als Claude niets doet.',
   autoNotesStart: pct => `${pct}% tot comprimeren: je notities worden automatisch bijgewerkt (Close session)`,
-  routineDone: close => (close ? 'je notities zijn bijgewerkt. Ga hier verder, of start een nieuwe sessie voor de volgende taak.' : 'alles is klaar om deze sessie te starten.'),
+  routineDone: (close, red) => (close ? (red ? 'je notities zijn bijgewerkt. Start nu een nieuwe sessie.' : 'je notities zijn bijgewerkt. Ga hier verder, of start een nieuwe sessie voor de volgende taak.') : 'alles is klaar om deze sessie te starten.'),
   routineNotDone: (what, reason) => `${what}: ${reason}. Bekijk het antwoord van Claude.`,
   limitReset: (name, pct) => `de ${name} is gereset (${pct}% gebruikt).`,
   limitAt: (name, pct, red) => `${name} op ${pct}%.${red ? ' Rond af waar je mee bezig bent.' : ''}`,
@@ -514,6 +517,7 @@ const FR: Strings = {
   waiting: name => `${name} : attente de la fin de la réponse en cours de Claude…`,
   step: (name, step, total, pct, note) => `${name}… étape ${step} sur ${total} · ${pct} %${note ? ` · ${note}` : ''}`,
   safeToEnd: '✓ Vos notes sont à jour. Continuez ici, ou démarrez une nouvelle session pour la prochaine tâche',
+  safeToEndRed: '✓ Vos notes sont à jour. Démarrez maintenant une nouvelle session',
   readyToStart: '✓ Tout est prêt pour démarrer cette session',
   notSafe: "Il n'est PAS sûr de fermer cette session",
   notReady: 'Pas prêt à démarrer',
@@ -633,7 +637,7 @@ const FR: Strings = {
   promptMissing: file => `le fichier de prompt ${file} manque ou n'a pas de bloc de prompt.`,
   promptRefused: "Claude Code n'a pas pris le prompt. Réessayez quand Claude ne fait rien.",
   autoNotesStart: pct => `${pct} % avant la compaction : mise à jour automatique de vos notes (Close session)`,
-  routineDone: close => (close ? 'vos notes sont à jour. Continuez ici, ou démarrez une nouvelle session pour la prochaine tâche.' : 'tout est prêt pour démarrer cette session.'),
+  routineDone: (close, red) => (close ? (red ? 'vos notes sont à jour. Démarrez maintenant une nouvelle session.' : 'vos notes sont à jour. Continuez ici, ou démarrez une nouvelle session pour la prochaine tâche.') : 'tout est prêt pour démarrer cette session.'),
   routineNotDone: (what, reason) => `${what} : ${reason}. Vérifiez la réponse de Claude.`,
   limitReset: (name, pct) => `la ${name} est remise à zéro (${pct} % utilisés).`,
   limitAt: (name, pct, red) => `${name} à ${pct} %.${red ? ' Terminez ce que vous faites.' : ''}`,
@@ -682,6 +686,7 @@ const DE: Strings = {
   waiting: name => `${name}: wartet, bis Claude die aktuelle Antwort beendet…`,
   step: (name, step, total, pct, note) => `${name}… Schritt ${step} von ${total} · ${pct} %${note ? ` · ${note}` : ''}`,
   safeToEnd: '✓ Ihre Notizen sind aktuell. Machen Sie hier weiter, oder starten Sie eine neue Sitzung für die nächste Aufgabe',
+  safeToEndRed: '✓ Ihre Notizen sind aktuell. Starten Sie jetzt eine neue Sitzung',
   readyToStart: '✓ Alles ist bereit, um diese Sitzung zu starten',
   notSafe: 'Diese Sitzung zu beenden ist NICHT sicher',
   notReady: 'Nicht bereit zum Start',
@@ -801,7 +806,7 @@ const DE: Strings = {
   promptMissing: file => `die Prompt-Datei ${file} fehlt oder hat keinen Prompt-Block.`,
   promptRefused: 'Claude Code hat den Prompt nicht angenommen. Versuchen Sie es erneut, wenn Claude untätig ist.',
   autoNotesStart: pct => `${pct} % bis zur Komprimierung: Ihre Notizen werden automatisch aktualisiert (Close session)`,
-  routineDone: close => (close ? 'Ihre Notizen sind aktuell. Machen Sie hier weiter, oder starten Sie eine neue Sitzung für die nächste Aufgabe.' : 'alles ist bereit, um diese Sitzung zu starten.'),
+  routineDone: (close, red) => (close ? (red ? 'Ihre Notizen sind aktuell. Starten Sie jetzt eine neue Sitzung.' : 'Ihre Notizen sind aktuell. Machen Sie hier weiter, oder starten Sie eine neue Sitzung für die nächste Aufgabe.') : 'alles ist bereit, um diese Sitzung zu starten.'),
   routineNotDone: (what, reason) => `${what}: ${reason}. Prüfen Sie Claudes Antwort.`,
   limitReset: (name, pct) => `das ${name} wurde zurückgesetzt (${pct} % verbraucht).`,
   limitAt: (name, pct, red) => `${name} bei ${pct} %.${red ? ' Schließen Sie ab, woran Sie arbeiten.' : ''}`,

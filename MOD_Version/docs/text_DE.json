@@ -398,6 +398,10 @@
       "Alles ist gespeichert. Arbeiten Sie in dieser Sitzung weiter, oder starten Sie eine neue für Ihre nächste Aufgabe."
     ],
     [
+      "✓ Ihre Notizen sind aktuell. Starten Sie jetzt eine neue Sitzung",
+      "Auch bei Rot ist alles gespeichert, aber die Komprimierung ist nah: Starten Sie eine neue Sitzung für Ihre nächste Aufgabe."
+    ],
+    [
       "✓ Alles ist bereit, um diese Sitzung zu starten",
       "Claude hat die Dateien gelesen. Beginnen Sie Ihre Aufgabe."
     ],
@@ -622,7 +626,7 @@
         ],
         [
           "Tippen Sie `/meter demo here 85` und senden Sie dann eine Nachricht",
-          "Keine gelbe Warnung: Die Notizen sind aktuell. `/meter demo here 93` zeigt weiterhin Rot; dann `/meter demo off`"
+          "Keine gelbe Warnung: Die Notizen sind aktuell. `/meter demo here 93` zeigt weiterhin Rot; klicken Sie dort auf Close session: Es endet mit „✓ Ihre Notizen sind aktuell. Starten Sie jetzt eine neue Sitzung“; dann `/meter demo off`"
         ],
         [
           "Öffnen Sie eine neue Sitzung im Testordner (er hat jetzt CLAUDE.md). Tippen Sie `/meter demo here 85`, geben Sie eine kleine Aufgabe und warten Sie eine Minute, ohne zu tippen",

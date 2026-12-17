@@ -34,11 +34,14 @@ const PANE = {
 } as const
 
 // The engine beneath the plugin: a clock, a store, and the session figures the plugin asks for.
-function engine(on: On, paneCalls: string[] = [], env: Record<string, string> = {}) {
+function engine(on: On, paneCalls: string[] = [], env: Record<string, string> = {}, toasts: string[] = []) {
   const clock = mock.clock(on, { now: Date.parse('2026-10-25T10:00:00Z') })
   mock.store(on)
   mock.env(on, env) // default: no USERPROFILE or LOCALAPPDATA: no strip, no files
-  on('ui.toast', () => ({ value: undefined }))
+  on('ui.toast', (_, e) => {
+    toasts.push(JSON.stringify(e))
+    return { value: undefined }
+  })
   on('ui.status', () => ({ value: undefined }))
   on('command.register', (_, e) => ({ value: { command: e.name } }))
   on('session.usage', () => ({ value: USAGE }))
@@ -200,8 +203,8 @@ test('with Blink off in /config, red stays steady', { options: { blink: false } 
 const END_MD = '# End\n\n## The prompt\n\n```text\nProject folder: the folder we worked in during this session.\nSTEP 1 ... STEP 6\n```\n'
 const NEW_MD = '# New\n\n## Prompt 0 — universal start\n\n```text\nBefore anything else, ask me these questions and wait for my answers:\n1. Project folder?\n2. Today\'s task?\n```\n'
 
-function routineEngine(on: On, sent: string[]) {
-  const clock = engine(on)
+function routineEngine(on: On, sent: string[], toasts: string[] = []) {
+  const clock = engine(on, [], {}, toasts)
   on('fs.read', (_, e) => ({ value: e.path.endsWith('End_Session_Prompt_v1.1.md') ? END_MD : NEW_MD }))
   on('prompt.submit', (_, e) => {
     sent.push(e.text)
@@ -539,6 +542,27 @@ test('after Close session says YES, yellow waits until red; after a new start ye
   await $.command.run({ command: 'meter', args: 'demo here 30', ...TYPED })
   await $.command.run({ command: 'meter', args: 'demo here 85', ...TYPED })
   expect(await shows(/85% to compaction: update your session notes, then you can carry on here/)).toBe(true)
+})
+
+test('Close session at red: notes up to date, and the band and toast say to start a new session', async ($, on) => {
+  const sent: string[] = []
+  const toasts: string[] = []
+  const clock = routineEngine(on, sent, toasts)
+  const shows = async (text: RegExp) => {
+    const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
+    const found = !!(await band.find({ type: 'Text', text }))
+    await band.unmount()
+    return found
+  }
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'meter', args: 'demo here 95', ...TYPED })
+  await $.command.run({ command: 'meter', args: 'close-session', ...TYPED })
+  await clock.advance(50)
+  await $.turn.complete(turnEnd('Done.\n**You are safe to close this session now.**'))
+  expect(await shows(/Your notes are up to date\. Start a new session now/)).toBe(true)
+  expect(await shows(/Carry on here/)).toBe(false)
+  expect(toasts.some(t => t.includes('Start a new session now'))).toBe(true)
+  expect(toasts.some(t => t.includes('Carry on here'))).toBe(false)
 })
 
 // The automatic notes: the routine engine, plus the files the folder has.

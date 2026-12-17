@@ -307,6 +307,10 @@
           "Everything is saved. Carry on in this session, or start a new one for your next task."
         ],
         [
+          "✓ Your notes are up to date. Start a new session now",
+          "At red the notes are saved too, but compaction is close: start a new session for your next task."
+        ],
+        [
           "✓ Everything is ready to start this session",
           "Claude has read the files. Start your task."
         ],
@@ -841,7 +845,7 @@
         ],
         [
           "Type `/meter demo here 85`, then send a message",
-          "No yellow warning: the notes are up to date. `/meter demo here 93` still shows red; then `/meter demo off`"
+          "No yellow warning: the notes are up to date. `/meter demo here 93` still shows red; click Close session there: it ends with \"✓ Your notes are up to date. Start a new session now\"; then `/meter demo off`"
         ],
         [
           "Open a new session in the test folder (it has CLAUDE.md now). Type `/meter demo here 85`, send a small task, then wait a minute without typing",

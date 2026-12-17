@@ -307,6 +307,10 @@
           "Tout est enregistré. Continuez dans cette session, ou démarrez-en une nouvelle pour votre prochaine tâche."
         ],
         [
+          "✓ Vos notes sont à jour. Démarrez maintenant une nouvelle session",
+          "Au rouge aussi tout est enregistré, mais la compaction est proche : démarrez une nouvelle session pour votre prochaine tâche."
+        ],
+        [
           "✓ Tout est prêt pour démarrer cette session",
           "Claude a lu les fichiers. Commencez votre tâche."
         ],
@@ -841,7 +845,7 @@
         ],
         [
           "Tapez `/meter demo here 85`, puis envoyez un message",
-          "Pas d'alerte jaune : les notes sont à jour. `/meter demo here 93` montre toujours le rouge ; puis `/meter demo off`"
+          "Pas d'alerte jaune : les notes sont à jour. `/meter demo here 93` montre toujours le rouge ; cliquez alors sur Close session : il se termine par « ✓ Vos notes sont à jour. Démarrez maintenant une nouvelle session » ; puis `/meter demo off`"
         ],
         [
           "Ouvrez une nouvelle session dans le dossier de test (il a maintenant CLAUDE.md). Tapez `/meter demo here 85`, donnez une petite tâche, puis attendez une minute sans taper",

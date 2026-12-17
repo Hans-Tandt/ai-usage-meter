@@ -77,7 +77,7 @@ The same list, in English, French, Dutch and German, is chapter 9 of the manual 
 | Ask Claude a small task, for example: create `hello.txt` | Claude does it |
 | Click **Close session** (pane, or band at red) | "Closing session… step 1 of 6" up to 6, then "✓ Your notes are up to date. Carry on here, or start a new session for the next task" |
 | Look in the test folder | `CLAUDE.md`, `MEMORY.md` and the session notes, filled in |
-| Type `/meter demo here 85`, then send a message | No yellow warning: the notes are up to date. `/meter demo here 93` still shows red; then `/meter demo off` |
+| Type `/meter demo here 85`, then send a message | No yellow warning: the notes are up to date. `/meter demo here 93` still shows red; click **Close session** there: it ends with "✓ Your notes are up to date. Start a new session now"; then `/meter demo off` |
 | Open a **new** session in the test folder (it has `CLAUDE.md` now). Type `/meter demo here 85`, send a small task, then wait a minute without typing | "85% to compaction: updating your notes automatically (Close session)", then the Closing session steps and "✓ Your notes are up to date…" |
 | Type `/meter demo here 93`, send a small task, wait a minute | Close session runs once more by itself; after that not again at red. Then `/meter demo off` |
 | Repeat the 85 % step, but type a new message within the minute | Close session waits: it starts a minute after Claude's next reply |
