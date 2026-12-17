@@ -1,6 +1,7 @@
 import type { Elements } from 'claude-code'
 
-import type { ContextInfo, MeterSettings, OtherSession, Routine, SettingRow, Window } from '../types'
+import type { ConnectorRow, ContextInfo, MeterSettings, OtherSession, Routine, SettingRow, Window } from '../types'
+import { HINT_TOKENS, unusedConnector } from './connectors'
 import { robot, type RobotModel, type RobotState } from './robot'
 import { haikuShare, totalTokens, type ModelTokens } from './reader'
 import { LANG_NAMES, toLang, tr, type Strings } from './i18n'
@@ -8,7 +9,7 @@ import { LANG_NAMES, toLang, tr, type Strings } from './i18n'
 // What the band and the pane draw. Pure functions of plain data: every surface (terminal, desktop) gets the same tree.
 
 // Shown on the last line of the pane. Raise it together with the version in plugin.json.
-export const VERSION = '2.1.0'
+export const VERSION = '2.2.0'
 
 // Svg is there on the desktop app, VS Code and mobile; the terminal draws the bars with line characters.
 export type Kit = Pick<Elements['desktop'], 'Box' | 'Text' | 'Button'> & { Svg?: Elements['desktop']['Svg'] }
@@ -26,6 +27,7 @@ export type View = {
   others: OtherSession[]
   blinkOff: boolean
   routine: Routine | null
+  notesDone: boolean // Close session finished with YES at this context level: no yellow warning until red
   prompted: boolean
   robot: { state: RobotState; n: number; model: RobotModel; effort: number; px: number } | null // null: switched off in /config
   modelName: string | null // the model and effort as Claude Code reports them (for the pane)
@@ -42,6 +44,8 @@ export type View = {
   }
   config: { open: boolean; rows: SettingRow[] } // the pane's Settings section: the mod's own /config rows
   html: { offer: { name: string; update: boolean } | null } // an HTML version on offer (hooks/html.ts)
+  // The Connectors view: per MCP server, its tokens in every message and its use over the last sessions
+  connectors: { rows: ConnectorRow[]; open: boolean; hint: boolean; after: number }
 }
 
 export type Actions = {
@@ -58,6 +62,7 @@ export type Actions = {
   setting: (key: string, value: boolean | string | number) => void // changes one of the mod's settings
   htmlYes: () => void // make the HTML version on offer
   htmlNo: () => void // not now
+  connectors: () => void // opens or closes the Connectors details
 }
 
 export const DEFAULTS: MeterSettings = {
@@ -66,8 +71,10 @@ export const DEFAULTS: MeterSettings = {
   warn2: 95,
   sessLevel1: 80,
   sessLevel2: 90,
-  tokenYellow: 0,
-  tokenRed: 0,
+  // On by default since 2.2.0, for a compaction point of 1M (/autocompact 1M): the % levels come near 800,000
+  // tokens there. Above 80 % of the 400K default point (294,000), so there the % warning comes first.
+  tokenYellow: 300000,
+  tokenRed: 500000,
   notify: true,
   notifyReset: true,
   notifyCompaction: true,
@@ -208,6 +215,58 @@ function cacheSection(kit: Kit, v: View, act: Actions) {
 
 // The Haiku reader in the pane: one line (switch, Haiku's share of this session's tokens, Details); the
 // details (tokens per model this session and this week, runs, mode) open with a click.
+// The Connectors view: what each MCP server puts in every message, and in how many of the last sessions it was
+// called. Read-only: a connector is switched off in the Claude app, not by the mod.
+function connectorsSection(kit: Kit, v: View, act: Actions) {
+  const { Box, Text, Button } = kit
+  const c = v.connectors
+  const s = v.settings
+  const { L } = texts(v)
+  const yours = c.rows.filter(r => r.kind !== 'app')
+  const measured = c.rows.reduce((n, r) => Math.max(n, r.sessions), 0)
+  const summary =
+    c.rows.length === 0 ? L.connectorsNone : L.connectorsSummary(yours.length, yours.filter(r => r.usedIn === 0).length, measured)
+  const row = (key: string, name: string, tok: string, used: string, warn = false) => (
+    <Text key={key} color={warn ? s.colorWarn : undefined}>
+      {name.slice(0, 20).padEnd(21)}
+      {tok.padStart(7)}
+      {used.padStart(12)}
+    </Text>
+  )
+  const groups = [
+    ['connector', L.groupConnector],
+    ['added', L.groupAdded],
+    ['app', L.groupApp],
+  ] as const
+  return (
+    <Box key="connectors" flexDirection="column" marginBottom={1}>
+      <Box flexDirection="row" flexWrap="wrap" alignItems="center" gap={1}>
+        <Text bold>{L.connectorsHeader}</Text>
+        <Text dimColor>{summary}</Text>
+        {c.rows.length > 0 && <Button key="connectors" label={c.open ? 'Hide' : 'Details'} onPress={act.connectors} />}
+      </Box>
+      {c.open && c.rows.length > 0 && (
+        <Box flexDirection="column" marginTop={1}>
+          {row('head', L.colName, L.colTokens, L.colUsed)}
+          {groups.map(([kind, title]) => {
+            const list = c.rows.filter(r => r.kind === kind)
+            if (list.length === 0) return null
+            return (
+              <Box key={kind} flexDirection="column">
+                <Text dimColor>{title}</Text>
+                {list.map(r =>
+                  row(r.key, r.name, tokens(r.tokens), L.usedOf(r.usedIn, r.sessions), kind !== 'app' && r.usedIn === 0 && r.tokens >= HINT_TOKENS),
+                )}
+              </Box>
+            )
+          })}
+          <Text dimColor>{L.connectorsHelp}</Text>
+        </Box>
+      )}
+    </Box>
+  )
+}
+
 function readerSection(kit: Kit, v: View, act: Actions) {
   const { Box, Text, Button } = kit
   const r = v.reader
@@ -311,16 +370,22 @@ function spark(kit: Kit, turns: number[], fill: string) {
 }
 
 // The warning line for the context of this session, or undefined below the yellow level.
+// Two reasons, two messages. Near the compaction point: update the notes (at red also start a new session).
+// A large conversation (the token levels): every message re-sends it all, so start a new session at the next
+// task. When both are at the same level, compaction is the more urgent. After Close session said YES the
+// notes are up to date: no yellow warning until red (`notesDone`).
 export function contextMessage(v: View) {
   const c = v.context
   if (!c || c.toCompact === undefined) return undefined
-  const level = contextLevel(v.settings, c.toCompact, c.tokens)
+  const s = v.settings
+  const level = contextLevel(s, c.toCompact, c.tokens)
+  if (level === 0 || (level === 1 && v.notesDone)) return undefined
   const { L } = texts(v)
-  // Say what set it off: the token number, or the % of the compaction point
-  const what = tokenLevel(v.settings, c.tokens) === level && c.tokens !== undefined ? L.tokensWhat(tokens(c.tokens)) : L.toCompaction(c.toCompact)
-  if (level === 2) return { level, text: `${what}${L.colon}${L.startNew}` }
-  if (level === 1) return { level, text: `${what}${L.colon}${L.finishTask}` }
-  return undefined
+  const byPct = c.toCompact >= s.sessLevel2 ? 2 : c.toCompact >= s.sessLevel1 ? 1 : 0
+  const byTokens = byPct < level && c.tokens !== undefined
+  const what = byTokens ? L.tokensWhat(tokens(c.tokens ?? 0)) : L.toCompaction(c.toCompact)
+  const advice = byTokens ? (level === 2 ? L.tokRed : L.tokYellow) : level === 2 ? L.startNew : L.finishTask
+  return { level, byTokens, text: `${what}${L.colon}${advice}` }
 }
 
 function redOther(v: View) {
@@ -423,6 +488,8 @@ export function band(kit: Kit, v: View, columns: number, act: Actions) {
   if (cacheMs !== undefined) notes.push(cacheMs > 0 ? { key: 'cache', level: cacheMs < 5 * 60000 ? 1 : 0, text: L.cacheNote(d(cacheMs)) } : { key: 'cache', level: 0, text: L.cacheCold })
   const other = redOther(v)
   if (other) notes.push({ key: 'other', level: 2, text: L.other(other.folder, other.toCompact) })
+  const idle = v.connectors.hint ? unusedConnector(v.connectors.rows, v.connectors.after) : undefined
+  if (idle) notes.push({ key: 'connector', level: 0, text: L.connectorHint(idle.name, tokens(idle.tokens), v.connectors.after) })
   const warning = contextMessage(v)
   const routineRow = routineLine(v)
   // While Close / Start session runs, its own line replaces the warning and its buttons.
@@ -526,6 +593,7 @@ const STEPS: Record<string, readonly number[]> = {
   readerThreshold: [1000, 2000, 5000, 10000],
   robotSize: [2, 3, 4],
   staleMinutes: [15, 30, 60, 120, 240],
+  connectorSessions: [5, 10, 15, 20, 30],
 }
 
 export function stepSetting(field: string, value: number, dir: 1 | -1): number {
@@ -695,7 +763,7 @@ export function pane(kit: Kit, v: View, columns: number, act: Actions) {
             {warning.text}
           </Text>
           <Text dimColor>
-            {warning.level === 2 ? L.warnRedHelp : L.warnYellowHelp}
+            {warning.byTokens ? L.warnTokenHelp : warning.level === 2 ? L.warnRedHelp : L.warnYellowHelp}
           </Text>
         </Box>
       )}
@@ -724,6 +792,7 @@ export function pane(kit: Kit, v: View, columns: number, act: Actions) {
 
       {cacheSection(kit, v, act)}
       {readerSection(kit, v, act)}
+      {connectorsSection(kit, v, act)}
 
       <Text bold>{L.othersHeader}</Text>
       {others.length === 0 && <Text dimColor>{L.noneLive}</Text>}

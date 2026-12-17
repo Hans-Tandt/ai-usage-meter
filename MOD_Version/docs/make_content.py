@@ -58,6 +58,8 @@ def blocks(lang, t):
         {"type": "numbers", "items": t["steps4"]},
         {"type": "p", "text": t["p4"]},
         {"type": "callout", "variant": "tip", "title": t["new_t"], "text": t["new"]},
+        {"type": "callout", "variant": "note", "title": t["auto_t"], "text": t["auto"]},  # 2.2.0: Close session by itself at yellow and red
+        {"type": "callout", "variant": "note", "title": t["tok_t"], "text": t["tok"]},  # 2.2.0: the token warning is about cost
         {"type": "h1", "text": t["h_cs"]},
         {"type": "p", "text": t["p_cs"]},
         {"type": "table", "header": t["where_h"], "widths": [2, 5], "rows": t["where"]},
@@ -72,12 +74,13 @@ def blocks(lang, t):
         {"type": "table", "header": t["cmd_h"], "widths": [2, 3], "rows": t["cmd"]},
         {"type": "p", "text": t["p5"]},
         {"type": "callout", "variant": "note", "title": t["reader_t"], "text": t["reader"]},
+        {"type": "callout", "variant": "note", "title": t["conn_t"], "text": t["conn"]},  # 2.2.0: the Connectors section
         {"type": "h2", "text": t["h5b"]},
         {"type": "table", "header": t["cmd_h"], "widths": [2, 3], "rows": t["demo"]},
         {"type": "p", "text": t["term"]},
         {"type": "h1", "text": t["h6"]},
         {"type": "p", "text": t["p6"]},
-        {"type": "table", "header": t["set_h"], "widths": [3, 2], "rows": t["set"], "keepWhole": 22},  # never cut in two
+        {"type": "table", "header": t["set_h"], "widths": [3, 2], "rows": t["set"], "keepWhole": 23},  # never cut in two
         {"type": "callout", "variant": "note", "title": t["which_t"], "text": t["which"]},
         {"type": "h1", "text": t["h7"]},
         {"type": "p", "text": t["p7"]},
@@ -92,19 +95,22 @@ def blocks(lang, t):
         {"type": "h1", "text": t["h8"]},
         {"type": "numbers", "items": t["steps8"]},
         {"type": "p", "text": t["p8"]},
-        # Chapter 11: how tokens, the cache, models and helpers work, and the mod's four tools for them.
+        # Chapter 11: how tokens, the cache, models and helpers work, and the mod's five tools for them.
         {"type": "h1", "text": t["save_h"]},
         {"type": "p", "text": t["save_intro"]},
         {"type": "h2", "text": t["save_h_how"]},
         {"type": "bullets", "items": t["save_how"]},
         {"type": "h2", "text": t["save_h_tok"]},
         {"type": "p", "text": t["save_tok"]},
+        {"type": "callout", "variant": "note", "title": t["save_cp_t"], "text": t["save_cp"]},  # reported: compaction at ~400k since 2.1.334
         {"type": "h2", "text": t["save_h_cache"]},
         {"type": "p", "text": t["save_cache"]},
         {"type": "p", "text": t["save_warm"]},
         {"type": "callout", "variant": "tip", "title": t["save_ex_t"], "text": t["save_ex"]},  # Keep warm, in an everyday case
         {"type": "h2", "text": t["save_h_help"]},
         {"type": "p", "text": t["save_help"]},
+        {"type": "h2", "text": t["save_h_conn"]},  # 2.2.0: connectors you don't use
+        {"type": "p", "text": t["save_conn"]},
         {"type": "h2", "text": t["save_h_care"]},
         {"type": "bullets", "items": t["save_care"]},
         {"type": "callout", "variant": "tip", "title": t["save_tip_t"], "text": t["save_tip"]},

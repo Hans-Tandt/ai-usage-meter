@@ -1,6 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 import type { Engine } from 'claude-code/testing'
+import { DEFAULTS, contextLevel } from '../hooks/draw'
 
 // The band and the pane, drawn from the /meter demo figures (no usage spent, no files needed).
 
@@ -9,6 +10,7 @@ const BAND = {
   component: 'AbovePrompt',
   props: {
     hasSurvey: false,
+    isCollapsed: false, // required since Claude Code 2.1.335 (the [-] / [+] fold)
     isWorking: false,
     maxRows: 10,
     bodyColumns: 120,
@@ -97,9 +99,9 @@ test('the pane shows the limits, the context and the buttons', async ($, on) => 
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
     expect(await ui.find({ type: 'Text', text: /Session \(5-hour limit\)/ })).toBeTruthy()
-    expect(await ui.find({ type: 'Text', text: /finish the task and update your session notes/ })).toBeTruthy()
+    expect(await ui.find({ type: 'Text', text: /update your session notes, then you can carry on here/ })).toBeTruthy()
     expect(await ui.find({ type: 'Button', key: 'compact' })).toBeTruthy()
-    expect(await ui.find({ type: 'Text', text: /Session Pilot 2\.1\.0 · Hans Tandt · hanstandt\.be/ })).toBeTruthy()
+    expect(await ui.find({ type: 'Text', text: /Session Pilot 2\.2\.0 · Hans Tandt · hanstandt\.be/ })).toBeTruthy()
     await ui.unmount()
   }
 })
@@ -129,7 +131,7 @@ test('without the strip, the levels come from /config', { options: { warn1: 70, 
   expect(await ui.find({ type: 'Text', text: /strip's Settings decide/ })).toBeFalsy() // the mod's own settings apply
   expect(await ui.find({ type: 'Button', key: 'settings' })).toBeTruthy()
   // 78 % is past the yellow level set in /config (75 %), not the default 80 %
-  expect(await ui.find({ type: 'Text', text: /finish the task and update your session notes/ })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /update your session notes, then you can carry on here/ })).toBeTruthy()
   await ui.unmount()
 })
 
@@ -213,7 +215,7 @@ function routineEngine(on: On, sent: string[]) {
 const turnEnd = (answer: string) =>
   ({ answer, durationMs: 1, isAborted: false, turnId: 't', reason: 'answer', category: null, explanation: null }) as const
 
-test('Close session reports progress, then "safe to end"; Start session uses the hand-over', async ($, on) => {
+test('Close session reports progress, then "notes up to date"; Start session uses the hand-over', async ($, on) => {
   const sent: string[] = []
   routineEngine(on, sent)
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
@@ -236,7 +238,7 @@ test('Close session reports progress, then "safe to end"; Start session uses the
 
   await $.turn.complete(turnEnd('Done.\n<<<NEXT_SESSION\nRead CLAUDE.md and build the export.\nNEXT_SESSION>>>\n**You are safe to close this session now.**'))
   band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  expect(await band.find({ type: 'Text', text: /Now it's safe to end this session/ })).toBeTruthy()
+  expect(await band.find({ type: 'Text', text: /Your notes are up to date\. Carry on here, or start a new session for the next task/ })).toBeTruthy()
   await band.unmount()
 
   // Start session in the next session: the hand-over goes along with Prompt 0
@@ -264,7 +266,7 @@ test('a NO, or a reply without a status line, is never shown as safe', async ($,
   await $.turn.complete(turnEnd("!!! It's NOT safe to close this session, risk of losing data !!! – MEMORY.md is over 200 lines"))
   let band = await $.ui.mount({ ...BAND, surface: 'terminal' })
   expect(await band.find({ type: 'Text', text: /It's NOT safe to close this session: MEMORY.md is over 200 lines$/ })).toBeTruthy()
-  expect(await band.find({ type: 'Text', text: /safe to end/ })).toBeFalsy()
+  expect(await band.find({ type: 'Text', text: /notes are up to date/ })).toBeFalsy()
   await band.unmount()
 
   // Without the "!!!", and the line of older prompt copies: still NO, with the reason
@@ -274,7 +276,7 @@ test('a NO, or a reply without a status line, is never shown as safe', async ($,
     await $.turn.complete(turnEnd(`You are safe to close this session now?\n${line}`))
     band = await $.ui.mount({ ...BAND, surface: 'terminal' })
     expect(await band.find({ type: 'Text', text: /NOT safe to close this session: no backup made$/ })).toBeTruthy()
-    expect(await band.find({ type: 'Text', text: /safe to end/ })).toBeFalsy()
+    expect(await band.find({ type: 'Text', text: /notes are up to date/ })).toBeFalsy()
     await band.unmount()
   }
 
@@ -477,21 +479,203 @@ test('a token number warns before the % does', { options: { tokenYellow: 50000, 
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   await $.command.run({ command: 'meter', args: 'demo here 40', ...TYPED }) // 40 % = 64k tokens
   let band = await $.ui.mount({ ...BAND, surface: 'terminal' })
-  expect(await band.find({ type: 'Text', text: /64k tokens: finish the task and update your session notes/ })).toBeTruthy()
+  expect(await band.find({ type: 'Text', text: /64k tokens: each message re-sends them all, so start a new session at your next task/ })).toBeTruthy()
   await band.unmount()
+  // The pane explains the token warning: it is about cost, not about losing anything
+  const pane = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await pane.find({ type: 'Text', text: /Every message sends the whole conversation again/ })).toBeTruthy()
+  await pane.unmount()
   await $.command.run({ command: 'meter', args: 'demo here 70', ...TYPED }) // 112k tokens
   band = await $.ui.mount({ ...BAND, surface: 'terminal' })
-  expect(await band.find({ type: 'Text', text: /112k tokens: start a new session/ })).toBeTruthy()
+  expect(await band.find({ type: 'Text', text: /112k tokens: each message re-sends them all, so update your notes and start a new session/ })).toBeTruthy()
   await band.unmount()
 })
 
-test('without token levels, 40 % gives no warning', async ($, on) => {
+test('below both levels, 40 % (64k tokens) gives no warning', async ($, on) => {
   engine(on)
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   await $.command.run({ command: 'meter', args: 'demo here 40', ...TYPED })
   const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
-  expect(await band.find({ type: 'Text', text: /finish the task/ })).toBeFalsy()
+  expect(await band.find({ type: 'Text', text: /update your session notes|re-sends/ })).toBeFalsy()
   await band.unmount()
+})
+
+test('the token levels are on by default: yellow from 300,000 tokens, red from 500,000', async () => {
+  expect(DEFAULTS.tokenYellow).toBe(300000)
+  expect(DEFAULTS.tokenRed).toBe(500000)
+  expect(contextLevel(DEFAULTS, 25, 299999)).toBe(0)
+  expect(contextLevel(DEFAULTS, 25, 300000)).toBe(1)
+  expect(contextLevel(DEFAULTS, 50, 500000)).toBe(2)
+})
+
+test('after Close session says YES, yellow waits until red; after a new start yellow comes back', async ($, on) => {
+  const sent: string[] = []
+  const clock = routineEngine(on, sent)
+  const shows = async (text: RegExp) => {
+    const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
+    const found = !!(await band.find({ type: 'Text', text }))
+    await band.unmount()
+    return found
+  }
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'meter', args: 'demo here 85', ...TYPED })
+  expect(await shows(/85% to compaction: update your session notes, then you can carry on here/)).toBe(true)
+
+  await $.command.run({ command: 'meter', args: 'close-session', ...TYPED })
+  await clock.advance(50)
+  await $.turn.complete(turnEnd('Done.\n**You are safe to close this session now.**'))
+  expect(await shows(/Your notes are up to date/)).toBe(true)
+
+  // The next message clears the routine's line; the band stays calm at yellow
+  await $.prompt.submit({ text: 'next task', wait: false, origin: TYPED.origin })
+  await $.turn.complete(turnEnd('ok'))
+  expect(await shows(/notes are up to date|update your session notes/)).toBe(false)
+
+  // Red still warns
+  await $.command.run({ command: 'meter', args: 'demo here 93', ...TYPED })
+  expect(await shows(/93% to compaction: update your notes and start a new session/)).toBe(true)
+
+  // After compaction the context drops: yellow is armed again
+  await $.command.run({ command: 'meter', args: 'demo here 30', ...TYPED })
+  await $.command.run({ command: 'meter', args: 'demo here 85', ...TYPED })
+  expect(await shows(/85% to compaction: update your session notes, then you can carry on here/)).toBe(true)
+})
+
+// The automatic notes: the routine engine, plus the files the folder has.
+function autoEngine(on: On, sent: string[], files = ['D:/Dev/MyProject/CLAUDE.md']) {
+  const clock = routineEngine(on, sent)
+  on('fs.exists', (_, e) => ({ value: files.includes(e.path.replace(/\\/g, '/')) })) // Windows hands back slashes
+  return clock
+}
+const closes = (sent: string[]) => sent.filter(t => t.includes('Project folder: D:/Dev/MyProject.'))
+
+async function replyAt($: Engine, clock: ReturnType<typeof engine>, pct: number | null, answer = 'ok') {
+  if (pct !== null) await $.command.run({ command: 'meter', args: `demo here ${pct}`, ...TYPED })
+  await $.prompt.submit({ text: 'a task', wait: false, origin: TYPED.origin })
+  await $.turn.complete(turnEnd(answer))
+  await clock.advance(60000)
+}
+
+test('at yellow, with notes in the folder, Close session starts by itself after a minute; once more at red', async ($, on) => {
+  const sent: string[] = []
+  const clock = autoEngine(on, sent)
+  await $.session.start({ cwd: 'D:/Dev/MyProject', surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'meter', args: 'demo here 85', ...TYPED })
+  await $.prompt.submit({ text: 'a task', wait: false, origin: TYPED.origin })
+  await $.turn.complete(turnEnd('done'))
+  await clock.advance(59000)
+  expect(closes(sent)).toHaveLength(0)
+  await clock.advance(1000)
+  expect(closes(sent)).toHaveLength(1)
+
+  // Close session says YES: nothing more at yellow
+  await $.turn.complete(turnEnd('**You are safe to close this session now.**'))
+  await replyAt($, clock, null)
+  expect(closes(sent)).toHaveLength(1)
+
+  // Red: once more, and only once
+  await replyAt($, clock, 93)
+  expect(closes(sent)).toHaveLength(2)
+  await $.turn.complete(turnEnd('**You are safe to close this session now.**'))
+  await replyAt($, clock, null)
+  expect(closes(sent)).toHaveLength(2)
+})
+
+test('the automatic notes wait while you write', async ($, on) => {
+  const sent: string[] = []
+  const clock = autoEngine(on, sent)
+  await $.session.start({ cwd: 'D:/Dev/MyProject', surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'meter', args: 'demo here 85', ...TYPED })
+  await $.prompt.submit({ text: 'a task', wait: false, origin: TYPED.origin })
+  await $.turn.complete(turnEnd('done'))
+  await clock.advance(30000)
+  await $.prompt.submit({ text: 'one more thing', wait: false, origin: TYPED.origin }) // within the minute
+  await clock.advance(60000)
+  expect(closes(sent)).toHaveLength(0)
+  await $.turn.complete(turnEnd('done'))
+  await clock.advance(60000)
+  expect(closes(sent)).toHaveLength(1)
+})
+
+test('no automatic notes in a folder without CLAUDE.md, MEMORY.md or Session_Notes.md', async ($, on) => {
+  const sent: string[] = []
+  const clock = autoEngine(on, sent, [])
+  await $.session.start({ cwd: 'D:/Dev/MyProject', surface: 'desktop', isInteractive: true })
+  await replyAt($, clock, 85)
+  await replyAt($, clock, 93)
+  expect(closes(sent)).toHaveLength(0)
+})
+
+test('/meter demo connectors: the pane lists the servers per group, the band names the unused connector', async ($, on) => {
+  engine(on)
+  on('fs.exists', () => ({ value: false })) // /meter demo off looks for demo files
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'meter', args: 'demo connectors', ...TYPED })
+  let band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect(await band.find({ type: 'Text', text: /Claude Docs unused in 10 sessions: 680 tokens in every message/ })).toBeTruthy()
+  await band.unmount()
+
+  // Closed: one summary line; Details opens the rows per group
+  let pane = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await pane.find({ type: 'Text', text: /^4 · unused: 2 · last 10 sessions/ })).toBeTruthy()
+  expect(await pane.find({ type: 'Text', text: /Part of the Claude app/ })).toBeFalsy()
+  await pane.press({ key: 'connectors' })
+  await pane.unmount()
+  pane = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await pane.find({ type: 'Text', text: /Claude Docs\s+680\s+0 of 10/ })).toBeTruthy()
+  expect(await pane.find({ type: 'Text', text: /claude-artifacts\s+7k\s+3 of 10/ })).toBeTruthy()
+  expect(await pane.find({ type: 'Text', text: /Other servers/ })).toBeTruthy()
+  expect(await pane.find({ type: 'Text', text: /Claude_Browser\s+8k\s+4 of 10/ })).toBeTruthy()
+  expect(await pane.find({ type: 'Text', text: /An unused connector costs them anyway/ })).toBeTruthy()
+  await pane.unmount()
+
+  // Demo off: the real figures again (none here), so no hint
+  await $.command.run({ command: 'meter', args: 'demo off', ...TYPED })
+  band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect(await band.find({ type: 'Text', text: /unused in/ })).toBeFalsy()
+  await band.unmount()
+})
+
+test('no connector hint when switched off', { options: { connectorHint: false } }, async ($, on) => {
+  engine(on)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'meter', args: 'demo connectors', ...TYPED })
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect(await band.find({ type: 'Text', text: /unused in/ })).toBeFalsy()
+  await band.unmount()
+  const pane = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await pane.find({ type: 'Text', text: /unused: 2/ })).toBeTruthy() // the pane still shows them
+  await pane.unmount()
+})
+
+test('no connector hint before the set number of sessions (20; the demo has 10)', { options: { connectorSessions: 20 } }, async ($, on) => {
+  engine(on)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'meter', args: 'demo connectors', ...TYPED })
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect(await band.find({ type: 'Text', text: /unused in/ })).toBeFalsy()
+  await band.unmount()
+})
+
+test('in Dutch the Connectors view speaks Dutch', { options: { language: 'nl' } }, async ($, on) => {
+  engine(on)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'meter', args: 'demo connectors', ...TYPED })
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect(await band.find({ type: 'Text', text: /Claude Docs ongebruikt in 10 sessies: 680 tokens in elk bericht/ })).toBeTruthy()
+  await band.unmount()
+  const pane = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await pane.find({ type: 'Text', text: /^4 · ongebruikt: 2 · laatste 10 sessies/ })).toBeTruthy()
+  await pane.unmount()
+})
+
+test('no automatic notes when switched off', { options: { autoNotes: false } }, async ($, on) => {
+  const sent: string[] = []
+  const clock = autoEngine(on, sent)
+  await $.session.start({ cwd: 'D:/Dev/MyProject', surface: 'desktop', isInteractive: true })
+  await replyAt($, clock, 85)
+  await replyAt($, clock, 93)
+  expect(closes(sent)).toHaveLength(0)
 })
 
 test('the cache clock counts down from the last reply; Keep warm starts it again', { timeoutMs: 20000 }, async ($, on) => { // two simulated hours, minute by minute
@@ -754,7 +938,7 @@ test('in Dutch the band, the pane and the settings speak Dutch; buttons and Sess
   await $.command.run({ command: 'meter', args: 'demo 40', ...TYPED })
   await $.command.run({ command: 'meter', args: 'demo here 85', ...TYPED })
   const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  expect(await band.find({ type: 'Text', text: /85% tot comprimeren: rond de taak af en werk je sessienotities bij/ })).toBeTruthy()
+  expect(await band.find({ type: 'Text', text: /85% tot comprimeren: werk je sessienotities bij, daarna kun je hier verder/ })).toBeTruthy()
   expect(await band.find({ type: 'Text', text: /^Compress$/ })).toBeTruthy()
   expect(await band.find({ type: 'Button', key: 'notes' })).toBeTruthy() // Write session notes, in English
   await band.unmount()
@@ -773,12 +957,12 @@ test('/meter language fr switches the band to French at once', async ($, on) => 
   await $.command.run({ command: 'meter', args: 'demo 40', ...TYPED })
   await $.command.run({ command: 'meter', args: 'demo here 93', ...TYPED })
   let band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  expect(await band.find({ type: 'Text', text: /93% to compaction: start a new session/ })).toBeTruthy()
+  expect(await band.find({ type: 'Text', text: /93% to compaction: update your notes and start a new session/ })).toBeTruthy()
   await band.unmount()
   const r = (await $.command.run({ command: 'meter', args: 'language fr', ...TYPED })) as { text?: string }
   expect(r.text).toContain('Français')
   band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  expect(await band.find({ type: 'Text', text: /93 % avant la compaction : démarrez une nouvelle session/ })).toBeTruthy()
+  expect(await band.find({ type: 'Text', text: /93 % avant la compaction : mettez à jour vos notes et démarrez une nouvelle session/ })).toBeTruthy()
   await band.unmount()
   const bad = (await $.command.run({ command: 'meter', args: 'language xx', ...TYPED })) as { text?: string }
   expect(bad.text).toContain('/meter language en|nl|fr|de')

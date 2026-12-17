@@ -1,7 +1,8 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, PluginOptions, Register, Timer } from 'claude-code'
 
-import type { ContextInfo, MeterSettings, OtherSession, Routine, SettingRow, Window } from '../types'
+import type { ConnectorList, ContextInfo, MeterSettings, OtherSession, Routine, SettingRow, Window } from '../types'
+import { DEMO_ROWS, LIST_KEY, LIST_TRIES, fetchConnectorList, mcpTokensOf, serverOf, sessionsSetting, summarize } from './connectors'
 import { DEFAULTS, band, contextLevel, contextMessage, limitLevel, pane, tokenLevel } from './draw'
 import type { Actions, Kit, View } from './draw'
 import { ROBOT_MS, effortLevel, robotKey, robotModel, type RobotLook, type RobotModel, type RobotState } from './robot'
@@ -81,6 +82,14 @@ const htmlOffer = atom({ plugin: 'ai-usage-meter', key: 'htmlOffer' } as const, 
 const htmlOffered = atom({ plugin: 'ai-usage-meter', key: 'htmlOffered' } as const, [])
 const htmlRefusals = atom({ plugin: 'ai-usage-meter', key: 'htmlRefusals' } as const, 0)
 const htmlPaused = atom({ plugin: 'ai-usage-meter', key: 'htmlPaused' } as const, false)
+const mcpCalls = atom({ plugin: 'ai-usage-meter', key: 'mcpCalls' } as const, {})
+const mcpMeasured = atom({ plugin: 'ai-usage-meter', key: 'mcpMeasured' } as const, false)
+const connectorRows = atom({ plugin: 'ai-usage-meter', key: 'connectorRows' } as const, [])
+const connectorsOpen = atom({ plugin: 'ai-usage-meter', key: 'connectorsOpen' } as const, false)
+const connectorDemo = atom({ plugin: 'ai-usage-meter', key: 'connectorDemo' } as const, false)
+const connectorAsks = atom({ plugin: 'ai-usage-meter', key: 'connectorAsks' } as const, 0)
+const notesDone = atom({ plugin: 'ai-usage-meter', key: 'notesDone' } as const, false)
+const autoLevel = atom({ plugin: 'ai-usage-meter', key: 'autoLevel' } as const, 0)
 
 // ---------- the mod's settings in the pane ----------
 // In the desktop app /config opens the app's own Settings window, not Claude Code's /config menu, so the
@@ -336,6 +345,38 @@ async function saveTokens($: EngineInterface) {
   } catch {}
 }
 
+// Connectors: this session's MCP tool calls in its own context file; after the first reply also what each
+// server's tools cost at once (measured once: later, tools Claude searched for would count as well).
+async function saveConnectors($: EngineInterface) {
+  try {
+    const patch: Partial<ContextInfo> = { mcpCalls: await read($, mcpCalls) }
+    if (!(await read($, mcpMeasured))) {
+      const b = (await $.session.usage({ breakdown: 'summary' })).context.breakdown
+      if (b && b.mcpTools.length > 0) {
+        patch.mcpTokens = mcpTokensOf(b.mcpTools)
+        await update($, mcpMeasured, () => true)
+      }
+    }
+    await patchContext($, await $.session.id(), patch)
+  } catch {}
+}
+
+// The desktop app's own list gives the connectors' real names and tells the user's servers from the app's.
+// Asked after a reply, since at the start it can fail ("Session state unavailable"); at most LIST_TRIES times
+// a session. The last good list stays in the store for every session; the terminal has no such list.
+async function learnConnectors($: EngineInterface) {
+  try {
+    const tries = await read($, connectorAsks)
+    if (tries >= LIST_TRIES) return
+    await update($, connectorAsks, n => n + 1)
+    const list = await fetchConnectorList($)
+    if (list && list.servers.length > 0) {
+      await $.store.set(LIST_KEY, list)
+      await update($, connectorAsks, () => LIST_TRIES)
+    }
+  } catch {}
+}
+
 // The robot's look from /config: one robot per model, the effort lights, and its size.
 function robotLook(o: PluginOptions, seen: { model: RobotModel; effort: number }, blink: boolean): RobotLook {
   return { model: o.robotPerModel !== false ? seen.model : 'other', effort: o.robotEffort !== false ? seen.effort : 0, blink }
@@ -475,6 +516,59 @@ async function runRoutine($: EngineInterface, task: RoutineTask) {
   }
 }
 
+// ---------- the automatic notes ----------
+// The first reply that ends at the yellow % level (and once more at red) starts Close session by itself,
+// after a minute without a new message, so the notes are written before compaction. Only in a folder that
+// already keeps notes: the mod never starts writing CLAUDE.md into a project on its own. The token levels
+// don't start it: they are about cost, nothing gets lost there.
+
+const AUTO_WAIT_MS = 60000
+const NOTE_FILES = ['CLAUDE.md', 'MEMORY.md', 'Session_Notes.md']
+let autoTimer: Timer | undefined
+
+function pctLevel(s: MeterSettings, c: ContextInfo | null) {
+  if (!c || c.toCompact === undefined) return 0
+  return c.toCompact >= s.sessLevel2 ? 2 : c.toCompact >= s.sessLevel1 ? 1 : 0
+}
+
+async function keepsNotes($: EngineInterface) {
+  const cwd = (await $.session.cwd()).replace(/[\\/]+$/, '')
+  for (const f of NOTE_FILES) if (await $.fs.exists(`${cwd}/${f}`)) return true
+  return false
+}
+
+function stopAutoNotes() {
+  autoTimer?.cancel()
+  autoTimer = undefined
+}
+
+async function considerAutoNotes($: EngineInterface, o: PluginOptions) {
+  try {
+    if (o.autoNotes === false) return
+    const level = pctLevel(await read($, settings), await read($, context))
+    if (level === 0 || level <= (await read($, autoLevel))) return
+    if (level === 1 && (await read($, notesDone))) return // Close session already said YES at this level
+    const r = await read($, routine)
+    if (r && (r.status === 'queued' || r.status === 'running')) return
+    if (!(await keepsNotes($))) return
+    stopAutoNotes()
+    autoTimer = $.clock.after(AUTO_WAIT_MS, () => void startAutoNotes($, level))
+  } catch {}
+}
+
+async function startAutoNotes($: EngineInterface, level: number) {
+  autoTimer = undefined
+  try {
+    if (await read($, working)) return // a new message came first: the next reply tries again
+    const r = await read($, routine)
+    if (r && (r.status === 'queued' || r.status === 'running')) return
+    await update($, autoLevel, l => Math.max(l, level))
+    const c = await read($, context)
+    $.ui.toast(`Session Pilot: ${(await L($)).autoNotesStart(c?.toCompact ?? 0)}`, { timeoutMs: 10000 })
+    await runRoutine($, 'close')
+  } catch {}
+}
+
 // The end of the routine's turn: read the status line, keep the hand-over for the next Start session.
 async function finishRoutine($: EngineInterface, answer: string) {
   const r = await read($, routine)
@@ -493,6 +587,13 @@ async function finishRoutine($: EngineInterface, answer: string) {
   else if (outcome.ok) next = { ...r, status: 'done', step: r.total }
   else next = { ...r, status: 'failed', reason: outcome.reason }
   await update($, routine, () => next)
+  // The notes are up to date: carrying on here is fine, so no yellow warning until red.
+  if (r.task === 'close' && next.status === 'done') {
+    await update($, notesDone, () => true)
+    // Done at this level, by hand or automatically: the automatic notes wait for the next level
+    const level = pctLevel(await read($, settings), await read($, context))
+    await update($, autoLevel, l => Math.max(l, level))
+  }
   const what = r.task === 'close' ? 'Close session' : 'Start session'
   $.ui.toast(
     next.status === 'done'
@@ -673,8 +774,9 @@ async function loadSettings($: EngineInterface, options: PluginOptions) {
     }
     // The token levels come from /config also when the strip decides the rest (the strip doesn't have them).
     const tok = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.round(v) : 0)
-    s.tokenYellow = tok(options.tokenYellow)
-    s.tokenRed = tok(options.tokenRed)
+    // Not set at all: the defaults (on since 2.2.0); a 0 the person chose stays off.
+    s.tokenYellow = tok(options.tokenYellow ?? DEFAULTS.tokenYellow)
+    s.tokenRed = tok(options.tokenRed ?? DEFAULTS.tokenRed)
     s.lang = toLang(options.language) // the strip has no language: always the mod's own setting
     if (s.tokenYellow > 0 && s.tokenRed > 0 && s.tokenYellow >= s.tokenRed) s.tokenYellow = 0
     const old = await read($, settings)
@@ -697,10 +799,12 @@ async function scan($: EngineInterface) {
     const week = await weekKey($)
     let weekSum = await read($, tokensByModel)
     let weekRuns = await read($, readerRuns)
+    const all: ContextInfo[] = [] // every session's file, this one's and ended ones too: for the Connectors view
     if (await $.fs.exists(dir)) {
       for (const f of await $.fs.list(dir)) {
         if (f.kind !== 'file' || !f.name.endsWith('.json')) continue
         const info = await readJson<ContextInfo>($, `${dir}/${f.name}`)
+        if (info?.mcpTokens) all.push(info)
         if (info && week && info.week === week && info.sessionId !== own) {
           weekSum = addTokens(weekSum, info.usedTokens ?? {})
           weekRuns += info.readerRuns ?? 0
@@ -715,6 +819,11 @@ async function scan($: EngineInterface) {
     if (JSON.stringify(before) !== JSON.stringify(found)) await update($, others, () => found)
     const weekNow = week ? { tokens: weekSum, runs: weekRuns } : null
     if (JSON.stringify(await read($, weekTokens)) !== JSON.stringify(weekNow)) await update($, weekTokens, () => weekNow)
+    if (!(await read($, connectorDemo))) {
+      const list = (await $.store.get(LIST_KEY)) as ConnectorList | undefined
+      const rows = summarize(all, list, sessionsSetting(engineOptions.connectorSessions))
+      if (JSON.stringify(await read($, connectorRows)) !== JSON.stringify(rows)) await update($, connectorRows, () => rows)
+    }
 
     const shared = await readJson<{ updatedAt?: string; windows?: Window[] }>($, `${home}/.claude/usage-meter.json`)
     const sharedAt = Date.parse(shared?.updatedAt ?? '') || 0
@@ -771,7 +880,11 @@ async function checkContext($: EngineInterface) {
     if (!c || c.toCompact === undefined) return
     const level = contextLevel(s, c.toCompact, c.tokens)
     const shown = await read($, ctxLevel)
-    if (level < shown && c.toCompact < s.sessLevel1 - 5 && tokenLevel(s, c.tokens) === 0) await update($, ctxLevel, () => 0)
+    if (level < shown && c.toCompact < s.sessLevel1 - 5 && tokenLevel(s, c.tokens) === 0) {
+      await update($, ctxLevel, () => 0)
+      await update($, notesDone, () => false) // a new start (compaction, /clear): notes count again from here
+      await update($, autoLevel, () => 0)
+    }
     if (level === 2) $.ui.status(`Session Pilot: ${contextMessage({ ...(await view($)), context: c })?.text ?? (await L($)).startNew}`)
     else $.ui.status(undefined)
     await syncBlink($)
@@ -798,6 +911,7 @@ async function view($: EngineInterface): Promise<View> {
     others: await read($, others),
     blinkOff: await read($, blinkOff),
     routine: await read($, routine),
+    notesDone: await read($, notesDone),
     prompted: await read($, prompted),
     robot: await read($, robotView),
     modelName: await read($, robotSeen).then(s => (s.name ? `${s.name}${s.effortName ? ` · effort ${s.effortName}` : ''}` : null)),
@@ -813,6 +927,12 @@ async function view($: EngineInterface): Promise<View> {
     },
     config: { open: await read($, settingsOpen), rows: await read($, configRows) },
     html: { offer: await read($, htmlOffer).then(o => (o ? { name: o.name, update: o.update } : null)) },
+    connectors: {
+      rows: await read($, connectorRows),
+      open: await read($, connectorsOpen),
+      hint: engineOptions.connectorHint !== false,
+      after: sessionsSetting(engineOptions.connectorSessions),
+    },
   }
 }
 
@@ -855,6 +975,7 @@ function actions($: EngineInterface): Actions {
         .then(o => (o ? sendHtml($, o.path, o.update) : undefined))
         .catch(() => {}),
     htmlNo: () => void htmlRefused($).catch(() => {}),
+    connectors: () => void update($, connectorsOpen, open => !open).catch(() => {}),
   }
 }
 
@@ -872,9 +993,18 @@ async function demo($: EngineInterface, args: string[]): Promise<{ text: string 
         await patchContext($, name, { ended: true })
     }
     await update($, ctxLevel, () => 0)
+    if (await read($, connectorDemo)) {
+      await update($, connectorDemo, () => false)
+      await update($, connectorRows, () => []) // the scan below fills in the real figures
+    }
     await recordContext($)
     await scan($)
     return { text: (await L($)).demoOff }
+  }
+  if (args[0] === 'connectors') {
+    await update($, connectorDemo, () => true)
+    await update($, connectorRows, () => DEMO_ROWS)
+    return { text: (await L($)).demoConnectors }
   }
   if (args[0] === 'here') {
     const pct = Math.max(0, Math.min(150, Number(args[1])))
@@ -909,7 +1039,7 @@ async function demo($: EngineInterface, args: string[]): Promise<{ text: string 
     return { text: (await L($)).demoContext(name, pct) }
   }
   const pct = Math.max(0, Math.min(100, Number(args[0])))
-  if (Number.isNaN(pct)) return { text: 'Usage: /meter demo <0-100>, /meter demo here <percent>, /meter demo context <percent> [name], or /meter demo off' }
+  if (Number.isNaN(pct)) return { text: 'Usage: /meter demo <0-100>, /meter demo here <percent>, /meter demo context <percent> [name], /meter demo connectors, or /meter demo off' }
   const resetsAt = new Date(at + 2 * 3600000).toISOString()
   await ingest($, [
     { kind: 'five_hour', percentUsed: pct, resetsAt },
@@ -1123,6 +1253,16 @@ export const register: Register = (on, engine) => {
     return r
   })
 
+  // Connectors: count this session's MCP tool calls per server (all agents); never changes the call.
+  on('tool.call', { tool: /^mcp__/ }, async ($, e, next) => {
+    const r = await next(e)
+    try {
+      const s = serverOf(e.tool)
+      if (s) await update($, mcpCalls, m => ({ ...m, [s]: (m[s] ?? 0) + 1 }))
+    } catch {}
+    return r
+  })
+
   // The model sees the reader only while it is on.
   on('agent.offer', { agent: READER_AGENT }, async ($, e, next) => ((await read($, readerOn)) ? next(e) : { isOffered: false }))
 
@@ -1135,7 +1275,10 @@ export const register: Register = (on, engine) => {
         const t = c?.tokens
         if (t !== undefined) await update($, turns, list => [...list, t].slice(-13))
         await finishRoutine($, e.answer)
+        await considerAutoNotes($, options)
         await saveTokens($)
+        await saveConnectors($)
+        await learnConnectors($)
         const repliedAt = await $.clock.now()
         await update($, lastReplyAt, () => repliedAt) // the cache clock starts again
         await considerHtml($, options)
@@ -1171,6 +1314,7 @@ export const register: Register = (on, engine) => {
       if (e.text.includes(MARK)) {
         if (r && r.status === 'queued') await update($, routine, (): Routine => ({ ...r, status: 'running' }))
       } else if (!e.isMeta) {
+        stopAutoNotes() // you wrote first: the automatic notes wait for the next reply
         if (!(await read($, prompted))) await update($, prompted, () => true)
         if (r && r.status !== 'queued' && r.status !== 'running') await update($, routine, () => null)
       }

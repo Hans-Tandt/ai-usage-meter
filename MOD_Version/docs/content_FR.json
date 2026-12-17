@@ -2,8 +2,8 @@
   "meta": {
     "title": "Session Pilot",
     "subtitle": "Vos sessions, limites et tokens, dans Claude Code",
-    "version": "Version 2.1.0",
-    "date": "25 novembre 2026",
+    "version": "Version 2.2.0",
+    "date": "17 décembre 2026",
     "project": "Session Pilot",
     "tocTitle": "Table des matières",
     "author": "Hans Tandt"
@@ -36,7 +36,7 @@
       "path": "figures/band-levels_fr.png",
       "width": 500,
       "caption": "Figure 1. Le bandeau au-dessus de la zone de saisie. En jaune et en rouge, il vous dit quoi faire, avec un bouton.",
-      "alt": "Trois bandeaux avec Session, Week et Compress : vert à 46 %, jaune à 84 % avec un bouton Write session notes, rouge à 93 % avec Write session notes et Compact."
+      "alt": "Trois bandeaux avec Session, Week et Compress : vert à 46 %, jaune à 84 % avec un bouton Write session notes, rouge à 93 % avec Close session et Compact."
     },
     {
       "type": "table",
@@ -82,8 +82,12 @@
           "Avec le lecteur Haiku activé : la part du travail de cette session faite par Haiku, moins cher (chapitre 6)."
         ],
         [
-          "262k tokens: …",
-          "Seulement si vous avez fixé un nombre de tokens dans les Settings : la conversation l'a dépassé (chapitre 11)."
+          "312k tokens : …",
+          "Une longue conversation : elle a dépassé le seuil en tokens (300 000 tokens par défaut). Chaque message renvoie tout, démarrez donc une nouvelle session à votre prochaine tâche (chapitre 11)."
+        ],
+        [
+          "Claude Docs inutilisé dans 10 sessions : …",
+          "Un connecteur que vous n'avez pas utilisé dans vos 10 dernières sessions ajoute quand même ses tokens à chaque message. Désactivez-le dans l'app Claude (chapitre 6)."
         ],
         [
           "autre : MyProject 92 %",
@@ -95,7 +99,7 @@
       "type": "callout",
       "variant": "note",
       "title": "Le petit robot",
-      "text": "Il montre d'un coup d'œil ce que fait Claude. Il cligne des yeux de temps en temps, ses yeux bougent pendant que Claude travaille, et son antenne a la couleur de Compress (vert, orange ou rouge). Il montre aussi quel modèle répond, car certains coûtent bien plus que d'autres : Opus, le plus fort et le plus cher, porte une couronne ; Sonnet a des oreilles ; Haiku, le moins cher, a une antenne courte ; Fable a deux pointes d'antenne. Les cinq traits sous lui montrent l'effort : combien Claude réfléchit avant de répondre, de faible (1 trait) à maximal (5). Plus d'effort aide pour un travail difficile, mais use davantage vos limites. Quand Close session dit que vous pouvez fermer, le robot fait la fête. Dans le terminal, c'est un petit visage, comme {o_o} pour Haiku. Taille et options dans les Settings (chapitre 7)."
+      "text": "Il montre d'un coup d'œil ce que fait Claude. Il cligne des yeux de temps en temps, ses yeux bougent pendant que Claude travaille, et son antenne a la couleur de Compress (vert, orange ou rouge). Il montre aussi quel modèle répond, car certains coûtent bien plus que d'autres : Opus, le plus fort et le plus cher, porte une couronne ; Sonnet a des oreilles ; Haiku, le moins cher, a une antenne courte ; Fable a deux pointes d'antenne. Les cinq traits sous lui montrent l'effort : combien Claude réfléchit avant de répondre, de faible (1 trait) à maximal (5). Plus d'effort aide pour un travail difficile, mais use davantage vos limites. Quand Close session dit que vos notes sont à jour, le robot fait la fête. Dans le terminal, c'est un petit visage, comme {o_o} pour Haiku. Taille et options dans les Settings (chapitre 7)."
     },
     {
       "type": "callout",
@@ -119,7 +123,7 @@
     },
     {
       "type": "p",
-      "text": "Le mod vous prévient avant, pour que vous puissiez noter l'essentiel et ouvrir une nouvelle session. Il montre aussi ce qui reste de vos limites de 5 heures et hebdomadaire : une limite ne vous arrête jamais par surprise."
+      "text": "Le mod vous prévient avant, pour que vous puissiez noter l'essentiel à temps. Dans un projet avec des notes, il les met même à jour pour vous (chapitre 4). Il montre aussi ce qui reste de vos limites de 5 heures et hebdomadaire : une limite ne vous arrête jamais par surprise."
     },
     {
       "type": "h1",
@@ -214,20 +218,32 @@
     {
       "type": "numbers",
       "items": [
-        "En jaune (80 %), une deuxième ligne apparaît : terminez la tâche et mettez à jour vos notes de session.",
-        "Cliquez sur Write session notes. Claude note ce qui a été fait, les décisions, ce qui reste ouvert et les prochaines étapes.",
-        "En rouge (90 %), la ligne dit démarrez une nouvelle session. Ouvrez une nouvelle session et faites-lui lire les notes. Elle clignote jusqu'à ce que le contexte redescende."
+        "En jaune (80 %), une deuxième ligne apparaît : mettez à jour vos notes de session, puis vous pouvez continuer ici.",
+        "Cliquez sur Write session notes. Claude note ce qui a été fait, les décisions, ce qui reste ouvert et les prochaines étapes. Ensuite, continuez dans cette session.",
+        "En rouge (90 %), la ligne dit mettez à jour vos notes et démarrez une nouvelle session. Cliquez sur Close session, puis ouvrez une nouvelle session et faites-lui lire les notes (chapitre 5). Elle clignote jusqu'à ce que le contexte redescende."
       ]
     },
     {
       "type": "p",
-      "text": "En rouge, la ligne d'état sous la zone de saisie dit la même chose : vous la voyez même si le bandeau est masqué."
+      "text": "En rouge, la ligne d'état sous la zone de saisie dit la même chose : vous la voyez même si le bandeau est masqué. Dès que Close session dit que vos notes sont à jour, la ligne jaune ne revient pas avant le rouge. Après une compaction, elle revient normalement à 80 %."
     },
     {
       "type": "callout",
       "variant": "tip",
       "title": "Une nouvelle session vaut mieux que Compact",
       "text": "En rouge, le bandeau propose aussi Compact. La compaction ne garde qu'un résumé de l'ancienne conversation, pas les détails. Quand c'est possible, écrivez les notes et ouvrez plutôt une nouvelle session."
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Les notes sont mises à jour pour vous",
+      "text": "Dans un dossier qui a déjà CLAUDE.md, MEMORY.md ou Session_Notes.md, Session Pilot fait l'étape 2 pour vous. Quand la réponse de Claude se termine au jaune, il attend une minute. Si vous n'envoyez pas de nouveau message, il lance Close session, qui met à jour CLAUDE.md, MEMORY.md et les notes de session comme d'habitude, et un court message l'annonce : « 85 % avant la compaction : mise à jour automatique de vos notes (Close session) ». Au rouge, il le fait encore une fois, puis plus. Si vous tapez un message dans la minute, il attend une minute après la prochaine réponse de Claude. Une alerte en tokens ne le lance jamais. Dans les autres dossiers, utilisez le bouton Write session notes. Pour le désactiver : Mettre à jour les notes automatiquement dans les Settings (chapitre 7)."
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Deux sortes d'alertes",
+      "text": "Les alertes des étapes ci-dessus viennent près du point de compaction (un %). Une longue conversation a sa propre alerte, à un nombre de tokens : « 312k tokens : chaque message les renvoie tous, démarrez donc une nouvelle session à votre prochaine tâche ». Celle-ci concerne le coût, et rien ne se perd : chaque message renvoie toute la conversation, donc vos limites s'épuisent plus vite. Démarrez une nouvelle session quand vous commencez votre prochaine tâche. Au rouge (500 000 tokens), elle demande d'abord de mettre à jour vos notes. Le chapitre 11 explique les seuils."
     },
     {
       "type": "h1",
@@ -250,7 +266,7 @@
       "rows": [
         [
           "Close session",
-          "Dans le bandeau au rouge, dans le panneau /meter, ou `/meter close-session`."
+          "Dans le bandeau au rouge, dans le panneau /meter, ou `/meter close-session`. Il démarre aussi tout seul au jaune et au rouge (chapitre 4)."
         ],
         [
           "Start session",
@@ -269,7 +285,7 @@
       "path": "figures/band-routine_fr.png",
       "width": 560,
       "caption": "Figure 2. Close session dans le bandeau : d'abord la progression, puis le résultat.",
-      "alt": "Deux bandeaux : une ligne orange « Fermeture de la session… étape 3 sur 6 · 50 % » avec une jauge, et une ligne verte « Vous pouvez maintenant fermer cette session en sécurité »."
+      "alt": "Deux bandeaux : une ligne orange « Fermeture de la session… étape 3 sur 6 · 50 % » avec une jauge, et une ligne verte « ✓ Vos notes sont à jour. Continuez ici, ou démarrez une nouvelle session pour la prochaine tâche »."
     },
     {
       "type": "table",
@@ -287,8 +303,8 @@
           "Attendez : Claude fait la vérification."
         ],
         [
-          "✓ Vous pouvez maintenant fermer cette session en sécurité",
-          "Tout est enregistré. Fermez la session."
+          "✓ Vos notes sont à jour. Continuez ici, ou démarrez une nouvelle session pour la prochaine tâche",
+          "Tout est enregistré. Continuez dans cette session, ou démarrez-en une nouvelle pour votre prochaine tâche."
         ],
         [
           "✓ Tout est prêt pour démarrer cette session",
@@ -358,13 +374,19 @@
     },
     {
       "type": "p",
-      "text": "De courts messages apparaissent à chaque seuil d'alerte, quand une limite est réinitialisée et quand une compaction a eu lieu. Une alerte de limite ne s'affiche qu'une fois, même avec plusieurs sessions ouvertes."
+      "text": "De courts messages apparaissent à chaque seuil d'alerte, quand une limite est réinitialisée, quand une compaction a eu lieu et quand Session Pilot met vos notes à jour tout seul. Une alerte de limite ne s'affiche qu'une fois, même avec plusieurs sessions ouvertes."
     },
     {
       "type": "callout",
       "variant": "note",
       "title": "Le lecteur Haiku (désactivé par défaut)",
       "text": "L'essentiel du travail de Claude consiste à lire des fichiers, et lire avec Opus, le modèle le plus cher, coûte vite beaucoup. Avec le lecteur activé (On dans le panneau), le mod surveille combien Opus lit pour une réponse. Au-delà d'une limite (2 000 tokens, quelques pages), il propose à Opus de laisser un lecteur sur Haiku, moins cher, faire le reste des recherches et des lectures. Le lecteur ne renvoie que l'endroit de la réponse : le fichier, les numéros de ligne et ces lignes exactes. Opus lit ces lignes lui-même, et lit toujours un fichier lui-même avant de le modifier. Le panneau montre la part du travail de cette session faite par Haiku (« Haiku 19 % ») et le nombre de passages du lecteur ; Details montre les tokens par modèle, pour cette session et cette semaine."
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Les connecteurs",
+      "text": "Chaque connecteur et serveur activé met la description de ses outils dans chaque message, que Claude l'utilise ou non. La section Connecteurs montre combien vous en avez et combien sont restés inutilisés dans vos 10 dernières sessions. Details liste chaque serveur avec les tokens qu'il ajoute à chaque message et le nombre de sessions où Claude l'a utilisé, en trois groupes : Connecteurs, Autres serveurs et Partie de l'app Claude (ceux-là viennent avec l'app). Quand un connecteur ou autre serveur d'au moins 500 tokens est resté inutilisé pendant 10 sessions, le bandeau le nomme, par exemple « Claude Docs inutilisé dans 10 sessions : 680 tokens dans chaque message ». Désactivez-le dans le menu + de la zone de message, ou dans les Paramètres : Session Pilot ne fait que les montrer, il ne désactive jamais rien. Les chiffres commencent à la première réponse de chaque nouvelle session : le signal ne peut donc venir qu'après environ 10 sessions."
     },
     {
       "type": "h2",
@@ -392,6 +414,10 @@
         [
           "`/meter demo context 93 A`",
           "Une session de démonstration demo-A à 93 %, affichée comme une autre session."
+        ],
+        [
+          "`/meter demo connectors`",
+          "Des chiffres de démonstration pour la section Connecteurs, et son signal dans le bandeau."
         ],
         [
           "`/meter demo off`",
@@ -447,6 +473,10 @@
           "Activé"
         ],
         [
+          "Mettre à jour les notes automatiquement",
+          "Activé"
+        ],
+        [
           "Clignoter au rouge",
           "Activé"
         ],
@@ -475,12 +505,8 @@
           "2000"
         ],
         [
-          "Contexte : jaune à partir de (tokens)",
-          "0 (désactivé)"
-        ],
-        [
-          "Contexte : rouge à partir de (tokens)",
-          "0 (désactivé)"
+          "Contexte : jaune et rouge à partir de (tokens)",
+          "300000 et 500000"
         ],
         [
           "Horloge du cache",
@@ -493,6 +519,10 @@
         [
           "Assistants de recherche (Explore) sur Haiku",
           "Désactivé"
+        ],
+        [
+          "Connecteurs : signaler les inutilisés, après",
+          "Activé, 10 sessions"
         ],
         [
           "Compagnon HTML",
@@ -511,7 +541,7 @@
           "Activé"
         ]
       ],
-      "keepWhole": 22
+      "keepWhole": 23
     },
     {
       "type": "callout",
@@ -570,7 +600,7 @@
         ],
         [
           "`claude plugin list`",
-          "ai-usage-meter@ai-usage-meter, version 2.1.0, enabled. « userConfig options not yet set » est normal : chaque réglage a une valeur par défaut."
+          "ai-usage-meter@ai-usage-meter, version 2.2.0, enabled. « userConfig options not yet set » est normal : chaque réglage a une valeur par défaut."
         ]
       ]
     },
@@ -632,11 +662,11 @@
       "rows": [
         [
           "`/meter demo here 85`",
-          "Compress orange ; « terminez la tâche et mettez à jour vos notes de session » avec Write session notes"
+          "Compress orange ; « mettez à jour vos notes de session, puis vous pouvez continuer ici » avec Write session notes"
         ],
         [
           "`/meter demo here 93`",
-          "Compress rouge ; « démarrez une nouvelle session » clignote ; Close session et Compact"
+          "Compress rouge ; « mettez à jour vos notes et démarrez une nouvelle session » clignote ; Close session et Compact"
         ],
         [
           "`/meter demo 96`",
@@ -674,6 +704,22 @@
         [
           "Cliquez de nouveau sur Details",
           "Le panneau se ferme"
+        ],
+        [
+          "Tapez /meter demo connectors",
+          "Dans le bandeau, en gris : « Claude Docs inutilisé dans 10 sessions : 680 tokens dans chaque message »"
+        ],
+        [
+          "Cliquez sur Details",
+          "Après le lecteur Haiku : Connecteurs « 4 · inutilisés : 2 · 10 dernières sessions » avec un bouton Details"
+        ],
+        [
+          "Cliquez sur Details à côté de Connecteurs",
+          "Trois groupes : Connecteurs, Autres serveurs, Partie de l'app Claude. Claude Docs « 680 … 0 sur 10 » dans la couleur d'alerte ; une ligne d'aide sous la liste"
+        ],
+        [
+          "Tapez /meter demo off",
+          "Vos vrais chiffres. Dans les premières sessions après l'installation, pas de signal dans le bandeau : il lui faut 10 sessions mesurées"
         ]
       ]
     },
@@ -725,8 +771,28 @@
           "Les tokens par modèle, pour la session et la semaine"
         ],
         [
-          "Réglez Contexte : jaune à partir de sur 50000, puis /meter demo here 40",
-          "64k tokens: terminez la tâche et mettez à jour vos notes de session"
+          "Regardez Contexte : jaune à partir de (tokens) et Contexte : rouge à partir de (tokens)",
+          "300000 et 500000 : activés dès le départ"
+        ],
+        [
+          "Regardez Mettre à jour les notes automatiquement",
+          "Activé"
+        ],
+        [
+          "Regardez Connecteurs : signaler les inutilisés et Connecteurs : inutilisé après (sessions)",
+          "Activé, et 10"
+        ],
+        [
+          "Désactivez Connecteurs : signaler les inutilisés, puis /meter demo connectors",
+          "Plus de ligne sur Claude Docs dans le bandeau ; le panneau le montre encore (réactivez ensuite le signal, puis /meter demo off)"
+        ],
+        [
+          "Réglez Contexte : jaune à partir de (tokens) sur 50000, puis /meter demo here 40",
+          "64k tokens : chaque message les renvoie tous, démarrez donc une nouvelle session à votre prochaine tâche"
+        ],
+        [
+          "Cliquez sur Details",
+          "Sous l'alerte : « Chaque message renvoie toute la conversation… » (remettez ensuite le seuil jaune à 300000)"
         ],
         [
           "Après la réponse de Claude, regardez le bandeau",
@@ -767,11 +833,31 @@
         ],
         [
           "Cliquez sur Close session (panneau, ou bandeau au rouge)",
-          "« Fermeture de la session… étape 1 sur 6 » jusqu'à 6, puis « ✓ Vous pouvez maintenant fermer cette session en sécurité »"
+          "« Fermeture de la session… étape 1 sur 6 » jusqu'à 6, puis « ✓ Vos notes sont à jour. Continuez ici, ou démarrez une nouvelle session pour la prochaine tâche »"
         ],
         [
           "Regardez dans le dossier de test",
           "CLAUDE.md, MEMORY.md et les notes de session, remplis"
+        ],
+        [
+          "Tapez `/meter demo here 85`, puis envoyez un message",
+          "Pas d'alerte jaune : les notes sont à jour. `/meter demo here 93` montre toujours le rouge ; puis `/meter demo off`"
+        ],
+        [
+          "Ouvrez une nouvelle session dans le dossier de test (il a maintenant CLAUDE.md). Tapez `/meter demo here 85`, donnez une petite tâche, puis attendez une minute sans taper",
+          "« 85 % avant la compaction : mise à jour automatique de vos notes (Close session) », puis les étapes de Fermeture de la session et « ✓ Vos notes sont à jour… »"
+        ],
+        [
+          "Tapez `/meter demo here 93`, donnez une petite tâche, attendez une minute",
+          "Close session se lance encore une fois tout seul ; ensuite plus au rouge. Puis `/meter demo off`"
+        ],
+        [
+          "Refaites l'étape à 85 %, mais tapez un nouveau message dans la minute",
+          "Close session attend : il démarre une minute après la prochaine réponse de Claude"
+        ],
+        [
+          "Pareil dans un dossier sans CLAUDE.md, MEMORY.md ni Session_Notes.md",
+          "Rien ne démarre tout seul ; le bouton Write session notes reste"
         ],
         [
           "Dans la même session, faites encore une petite tâche, puis cliquez à nouveau sur Close session",
@@ -838,7 +924,7 @@
     },
     {
       "type": "p",
-      "text": "Chaque abonnement Claude a deux limites : une sur 5 heures et une sur la semaine. Elles se remplissent de tokens. Un token est un petit morceau de texte, un peu moins qu'un mot ; une page de texte fait quelques centaines de tokens. Tout ce que Claude lit et écrit coûte des tokens. Ce chapitre explique simplement où ils partent, et ce que font les quatre outils du mod pour les économiser. Aucun n'est indispensable : trois des quatre restent désactivés tant que vous ne les activez pas."
+      "text": "Chaque abonnement Claude a deux limites : une sur 5 heures et une sur la semaine. Elles se remplissent de tokens. Un token est un petit morceau de texte, un peu moins qu'un mot ; une page de texte fait quelques centaines de tokens. Tout ce que Claude lit et écrit coûte des tokens. Ce chapitre explique simplement où ils partent, et ce que font les cinq outils du mod pour les économiser. Aucun n'est indispensable : deux des cinq restent désactivés tant que vous ne les activez pas."
     },
     {
       "type": "h2",
@@ -855,11 +941,17 @@
     },
     {
       "type": "h2",
-      "text": "Une alerte à un nombre de tokens (désactivée par défaut)"
+      "text": "Une alerte à un nombre de tokens (activée par défaut)"
     },
     {
       "type": "p",
-      "text": "Le bandeau passe normalement au jaune à 80 % et au rouge à 90 % du point où la compaction commence. Dans une très grande fenêtre de conversation (1 million de tokens), 80 % n'arrive que vers 775 000 tokens, alors que chaque message coûte cher depuis longtemps. Dans les Settings (chapitre 7), vous pouvez donc aussi indiquer un nombre de tokens, par exemple jaune à partir de 250 000 et rouge à partir de 350 000. L'alerte vient alors au premier des deux atteint, et dit lequel, par exemple « 262k tokens : terminez la tâche et mettez à jour vos notes de session ». Laissez 0 pour une fenêtre de taille normale : rien ne change alors."
+      "text": "Le bandeau passe normalement au jaune à 80 % et au rouge à 90 % du point où la compaction commence. Une longue conversation a en plus sa propre alerte, à un nombre de tokens : jaune à partir de 300 000 et rouge à partir de 500 000. L'alerte vient au premier des deux atteint, et dit lequel, par exemple « 312k tokens : chaque message les renvoie tous, démarrez donc une nouvelle session à votre prochaine tâche ». Elle concerne le coût, et rien ne se perd : chaque message renvoie toute la conversation, donc une longue session consomme vos limites plus vite. Changez les nombres dans les Settings (chapitre 7) ; 0 désactive un seuil."
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Signalé : compaction vers 400 000 tokens",
+      "text": "Des utilisateurs signalent que depuis Claude Code 2.1.334 (1er décembre 2026), la plupart des sessions avec une fenêtre d'un million de tokens compactent vers 400 000 tokens (367 000 après la réserve de Claude Code). Les 80 % arrivent alors vers 294 000 tokens, et l'alerte en % vient avant le seuil en tokens. Cela correspond aux propres chiffres du mod, mais ce n'est pas une annonce officielle d'Anthropic. Tapez /autocompact 1M pour remettre le point de compaction à 1 million : les 80 % n'arrivent alors que vers 775 000 tokens, et les seuils en tokens comptent."
     },
     {
       "type": "h2",
@@ -889,6 +981,14 @@
     },
     {
       "type": "h2",
+      "text": "Les connecteurs que vous n'utilisez pas (signal activé par défaut)"
+    },
+    {
+      "type": "p",
+      "text": "Chaque connecteur ou serveur activé ajoute la description de ses outils à chaque message, même quand Claude ne l'utilise jamais : de quelques centaines à plusieurs milliers de tokens, renvoyés avec chaque message comme le reste de la conversation. La section Connecteurs du panneau (chapitre 6) montre ce que chacun coûte et combien de fois il a servi, et le bandeau en nomme un que vous n'avez pas utilisé depuis 10 sessions. Désactiver un connecteur inutilisé rend chaque message de chaque nouvelle session un peu moins cher ; réactivez-le quand vous en avez besoin."
+    },
+    {
+      "type": "h2",
       "text": "Bon à savoir"
     },
     {
@@ -905,7 +1005,7 @@
       "type": "callout",
       "variant": "tip",
       "title": "Un bon départ",
-      "text": "Jaune à partir de 250 000 tokens, rouge à partir de 350 000, l'horloge du cache activée, le lecteur et les assistants désactivés. Activez-les les jours avec beaucoup de recherches, et regardez la part de Haiku dans le panneau."
+      "text": "Les valeurs par défaut sont un bon départ : jaune à partir de 300 000 tokens, rouge à partir de 500 000, l'horloge du cache activée, le lecteur et les assistants désactivés. Activez-les les jours avec beaucoup de recherches, et regardez la part de Haiku dans le panneau."
     },
     {
       "type": "h1",
@@ -996,7 +1096,7 @@
         ],
         [
           "`.claude\\usage-meter-context\\<session>.json`",
-          "Par session : nom du dossier, remplissage, dernière activité, heure de compaction"
+          "Par session : nom du dossier, remplissage, dernière activité, heure de compaction, et par serveur les tokens de sa description d'outils et le nombre d'appels"
         ],
         [
           "`.claude\\usage-meter-settings.json`",
@@ -1010,7 +1110,7 @@
     },
     {
       "type": "p",
-      "text": "Il ne lit ni identifiants ni mots de passe et ne fait aucun appel réseau. Le bouton Write session notes envoie un message ordinaire à Claude dans votre session : il compte dans vos limites comme tout message."
+      "text": "Il ne lit ni identifiants ni mots de passe et ne fait aucun appel réseau. Le bouton Write session notes, et Close session quand il démarre tout seul, envoient chacun un message ordinaire à Claude dans votre session : il compte dans vos limites comme tout message. Pour nommer vos connecteurs, il demande à l'app Claude sa liste de serveurs (app de bureau uniquement) ; il n'active ni ne désactive jamais un connecteur."
     },
     {
       "type": "h2",
@@ -1034,7 +1134,7 @@
     },
     {
       "type": "p",
-      "text": "Version 1.7 : premier manuel du mod. Licence MIT, © 2026 Hans Tandt."
+      "text": "Version 2.2.0 : les notes se mettent à jour automatiquement au jaune et au rouge, deux sortes d'alertes de contexte, les seuils en tokens activés par défaut, et la section Connecteurs. Version 1.7 : premier manuel du mod. Licence MIT, © 2026 Hans Tandt."
     }
   ]
 }

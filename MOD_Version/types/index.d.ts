@@ -19,6 +19,24 @@ export type ContextInfo = {
   usedTokens?: Partial<Record<'opus' | 'sonnet' | 'haiku' | 'fable' | 'other', number>> // tokens per model family, this session
   readerRuns?: number // how often the Haiku reader ran in this session
   week?: string // the weekly window these counts belong to (its reset time)
+  mcpTokens?: Record<string, number> // per MCP server (tool-name spelling): tool-schema tokens loaded after the first reply
+  mcpCalls?: Record<string, number> // per MCP server: tool calls this session, all agents
+}
+
+// One server on the desktop app's own connector list (ccd_connectors / session_connectors_status).
+// `key` is the server as tool names spell it (a claude.ai connector's id); `added` = any server not a connector.
+export type ConnectorEntry = { key: string; name: string; kind: 'connector' | 'added' }
+export type ConnectorList = { at: string; servers: ConnectorEntry[] }
+
+// One row of the Connectors view: a server over the last sessions that measured their connectors.
+// kind `app` = a server the app's list doesn't show (the built-in browser, the app's own tools).
+export type ConnectorRow = {
+  key: string
+  name: string
+  kind: 'connector' | 'added' | 'app'
+  tokens: number // loaded at the start of the newest of those sessions
+  sessions: number // how many of those sessions had it
+  usedIn: number // in how many of them Claude called one of its tools
 }
 
 // The strip's own settings, <home>/.claude/usage-meter-settings.json, when the strip is installed;
@@ -120,6 +138,14 @@ declare module 'claude-code' {
       htmlOffered: string[] // Markdown files offered this session (each once, until accepted)
       htmlRefusals: number // offers in a row not taken
       htmlPaused: boolean // two refusals in a row: no more offers this session
+      mcpCalls: Record<string, number> // MCP tool calls per server this session, all agents
+      mcpMeasured: boolean // this session's connector tokens are in its context file
+      connectorRows: ConnectorRow[] // the Connectors view: each server over the last sessions
+      connectorAsks: number // times this session asked the app for its connector list (LIST_TRIES = done)
+      connectorsOpen: boolean // the pane's Connectors details are open
+      connectorDemo: boolean // /meter demo connectors: the demo rows stay until /meter demo off
+      notesDone: boolean // Close session said YES: no yellow warning until red (cleared when the context drops)
+      autoLevel: number // the % level (1 yellow, 2 red) the notes were last written at; the automatic notes wait for a higher one
     }
   }
 }

@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).parent
 FIG = HERE / "figures"
 UI = json.loads((HERE / "ui_texts.json").read_text(encoding="utf-8"))
-VERSION_LINE = "Session Pilot 2.1.0 · Hans Tandt · hanstandt.be"
+VERSION_LINE = "Session Pilot 2.2.0 · Hans Tandt · hanstandt.be"
 # The translated labels under the bands come from the strip's figure script.
 sys.path.insert(0, str(HERE.parent.parent / "source" / "docs"))
 from make_figures import T, TEXT  # noqa: E402
@@ -213,11 +213,22 @@ def stack(rows):
     return im
 
 
-def band_levels(t, ui):
+# The labels under the yellow and red bands, as the mod advises since 2.2.0 (yellow: update the notes, then carry
+# on here). The strip's labels in make_figures still say "finish the task", so the mod has its own.
+LEVELS = {
+    "en": ("Yellow: from 80 % - update your notes, then carry on", "Red: from 90 % - update your notes, start a new session"),
+    "fr": ("Jaune : dès 80 % - mettez vos notes à jour, puis continuez", "Rouge : dès 90 % - mettez vos notes à jour, démarrez une nouvelle session"),
+    "nl": ("Geel: vanaf 80 % - werk je notities bij, ga dan verder", "Rood: vanaf 90 % - werk je notities bij, start een nieuwe sessie"),
+    "de": ("Gelb: ab 80 % - Notizen aktualisieren, dann weiterarbeiten", "Rot: ab 90 % - Notizen aktualisieren, neue Sitzung starten"),
+}
+
+
+def band_levels(lang, ui):
+    yellow, red = LEVELS[lang]
     return stack([
-        (band(46, OK, ui), t["green"]),
-        (band(84, WARN, ui, ui["yellow"], ["Write session notes"], ui["turns6"]), t["yellow"]),
-        (band(93, DANGER, ui, ui["red"], ["Close session", "Compact"], ui["turns2"]), t["red"]),
+        (band(46, OK, ui), T[lang]["green"]),
+        (band(84, WARN, ui, ui["yellow"], ["Write session notes"], ui["turns6"]), yellow),
+        (band(93, DANGER, ui, ui["red"], ["Close session", "Compact"], ui["turns2"]), red),
     ])
 
 
@@ -268,6 +279,7 @@ def pane(ui):
     line([("text", ui["cacheHeader"], WHITE, 14, True), ("text", ui["warmFor"], DIM, 14), ("button", "Keep warm")], 24)
     para(ui["warmHelp"])
     line([("text", ui["readerHeader"], WHITE, 14, True), ("button", "On"), ("text", ui["share"], DIM, 13), ("button", "Details")], 36)
+    line([("text", ui["connectorsHeader"], WHITE, 14, True), ("text", ui["connectorsSummary"], DIM, 13), ("button", "Details")], 36)
     line([("text", ui["othersHeader"], WHITE, 14, True)])
     line([("text", " 93%", DANGER, 14, True), ("text", "WebsiteRedesign", WHITE), ("text", ui["ago4"].strip())])
     line([("text", " 37%", OK, 14, True), ("text", "MealPlanner", WHITE), ("text", ui["ago72"].strip())], 32)
@@ -278,10 +290,10 @@ def pane(ui):
 
 # Close session in the band: while it runs, and when it is done. The labels under them are translated.
 ROUTINE = {
-    "en": ("While Close session runs: the step and the progress", "When it is done: the session can be closed"),
-    "fr": ("Pendant Close session : l'étape et la progression", "Quand c'est fini : la session peut être fermée"),
-    "nl": ("Terwijl Close session loopt: de stap en de voortgang", "Als het klaar is: de sessie mag dicht"),
-    "de": ("Während Close session läuft: der Schritt und der Fortschritt", "Wenn es fertig ist: die Sitzung kann geschlossen werden"),
+    "en": ("While Close session runs: the step and the progress", "When it is done: your notes are up to date"),
+    "fr": ("Pendant Close session : l'étape et la progression", "Quand c'est fini : vos notes sont à jour"),
+    "nl": ("Terwijl Close session loopt: de stap en de voortgang", "Als het klaar is: je notities zijn bijgewerkt"),
+    "de": ("Während Close session läuft: der Schritt und der Fortschritt", "Wenn es fertig ist: Ihre Notizen sind aktuell"),
 }
 
 
@@ -316,7 +328,7 @@ if __name__ == "__main__":
     lang = sys.argv[1] if len(sys.argv) > 1 else "en"
     ui = UI[lang]
     out = FIG / f"band-levels_{lang}.png"
-    band_levels(T[lang], ui).save(out)
+    band_levels(lang, ui).save(out)
     print(out.name, Image.open(out).size)
     out = FIG / f"band-routine_{lang}.png"
     band_routine(lang, ui).save(out)

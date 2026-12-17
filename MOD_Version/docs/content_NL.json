@@ -2,8 +2,8 @@
   "meta": {
     "title": "Session Pilot",
     "subtitle": "Je sessies, limieten en tokens, in Claude Code",
-    "version": "Versie 2.1.0",
-    "date": "25 november 2026",
+    "version": "Versie 2.2.0",
+    "date": "17 december 2026",
     "project": "Session Pilot",
     "tocTitle": "Inhoud",
     "author": "Hans Tandt"
@@ -36,7 +36,7 @@
       "path": "figures/band-levels_nl.png",
       "width": 500,
       "caption": "Figuur 1. De band boven het invoerveld. Bij geel en rood zegt hij wat je moet doen, met een knop.",
-      "alt": "Drie banden met Session, Week en Compress: groen op 46 %, geel op 84 % met een knop Write session notes, rood op 93 % met Write session notes en Compact."
+      "alt": "Drie banden met Session, Week en Compress: groen op 46 %, geel op 84 % met een knop Write session notes, rood op 93 % met Close session en Compact."
     },
     {
       "type": "table",
@@ -82,8 +82,12 @@
           "Met de Haiku-lezer aan: het deel van het werk van deze sessie dat het goedkopere Haiku deed (hoofdstuk 6)."
         ],
         [
-          "262k tokens: …",
-          "Alleen als je een aantal tokens instelde bij Settings: het gesprek ging erover (hoofdstuk 11)."
+          "312k tokens: …",
+          "Een groot gesprek: het ging over het tokenniveau (standaard 300.000 tokens). Elk bericht stuurt alles opnieuw, start dus een nieuwe sessie bij je volgende taak (hoofdstuk 11)."
+        ],
+        [
+          "Claude Docs ongebruikt in 10 sessies: …",
+          "Een connector die je in je laatste 10 sessies niet gebruikte, voegt toch zijn tokens aan elk bericht toe. Zet hem uit in de Claude-app (hoofdstuk 6)."
         ],
         [
           "andere: MyProject 92%",
@@ -95,7 +99,7 @@
       "type": "callout",
       "variant": "note",
       "title": "Het robotje",
-      "text": "Het toont in één oogopslag wat Claude doet. Het knippert af en toe met de ogen, de ogen bewegen terwijl Claude werkt, en de antenne heeft de kleur van Compress (groen, oranje of rood). Het toont ook welk model antwoordt, want sommige kosten veel meer dan andere: Opus, het sterkste en duurste, draagt een kroon; Sonnet heeft oren; Haiku, het goedkoopste, heeft een korte antenne; Fable heeft twee antennepunten. De vijf streepjes eronder tonen de inspanning (effort): hoe hard Claude nadenkt voor het antwoordt, van laag (1 streepje) tot maximaal (5). Meer inspanning helpt bij moeilijk werk, maar gebruikt meer van je limieten. Als Close session zegt dat je mag afsluiten, juicht het robotje. In de terminal is het een kort gezichtje, zoals {o_o} voor Haiku. Grootte en opties bij Settings (hoofdstuk 7)."
+      "text": "Het toont in één oogopslag wat Claude doet. Het knippert af en toe met de ogen, de ogen bewegen terwijl Claude werkt, en de antenne heeft de kleur van Compress (groen, oranje of rood). Het toont ook welk model antwoordt, want sommige kosten veel meer dan andere: Opus, het sterkste en duurste, draagt een kroon; Sonnet heeft oren; Haiku, het goedkoopste, heeft een korte antenne; Fable heeft twee antennepunten. De vijf streepjes eronder tonen de inspanning (effort): hoe hard Claude nadenkt voor het antwoordt, van laag (1 streepje) tot maximaal (5). Meer inspanning helpt bij moeilijk werk, maar gebruikt meer van je limieten. Als Close session zegt dat je notities bijgewerkt zijn, juicht het robotje. In de terminal is het een kort gezichtje, zoals {o_o} voor Haiku. Grootte en opties bij Settings (hoofdstuk 7)."
     },
     {
       "type": "callout",
@@ -119,7 +123,7 @@
     },
     {
       "type": "p",
-      "text": "De mod waarschuwt je vooraf, zodat je opschrijft wat belangrijk is en een nieuwe sessie start. Hij toont ook hoeveel er over is van je limiet van 5 uur en je weeklimiet, zodat een limiet je nooit verrast."
+      "text": "De mod waarschuwt je vooraf, zodat je op tijd opschrijft wat belangrijk is. In een project met notities werkt hij ze zelfs voor je bij (hoofdstuk 4). Hij toont ook hoeveel er over is van je limiet van 5 uur en je weeklimiet, zodat een limiet je nooit verrast."
     },
     {
       "type": "h1",
@@ -214,20 +218,32 @@
     {
       "type": "numbers",
       "items": [
-        "Bij geel (80 %) verschijnt een tweede regel: rond de taak af en werk je sessienotities bij.",
-        "Klik op Write session notes. Claude schrijft op wat er gedaan is, de beslissingen, wat nog open staat en de volgende stappen.",
-        "Bij rood (90 %) staat er start een nieuwe sessie. Start een nieuwe sessie en laat die de notities lezen. Hij knippert tot de context weer zakt."
+        "Bij geel (80 %) verschijnt een tweede regel: werk je sessienotities bij, daarna kun je hier verder.",
+        "Klik op Write session notes. Claude schrijft op wat er gedaan is, de beslissingen, wat nog open staat en de volgende stappen. Werk daarna verder in deze sessie.",
+        "Bij rood (90 %) staat er werk je notities bij en start een nieuwe sessie. Klik op Close session, start dan een nieuwe sessie en laat die de notities lezen (hoofdstuk 5). Hij knippert tot de context weer zakt."
       ]
     },
     {
       "type": "p",
-      "text": "Bij rood zegt de statusregel onder het invoerveld hetzelfde, dus je ziet het ook als de band verborgen is."
+      "text": "Bij rood zegt de statusregel onder het invoerveld hetzelfde, dus je ziet het ook als de band verborgen is. Zodra Close session zegt dat je notities bijgewerkt zijn, blijft de gele regel weg tot rood. Na het comprimeren komt hij weer gewoon bij 80 %."
     },
     {
       "type": "callout",
       "variant": "tip",
       "title": "Een nieuwe sessie is beter dan Compact",
       "text": "Bij rood biedt de band ook Compact aan. Comprimeren houdt alleen een samenvatting van het oudere gesprek over, niet de details. Schrijf als het kan de notities en start liever een nieuwe sessie."
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "De notities worden voor je bijgewerkt",
+      "text": "In een map die al CLAUDE.md, MEMORY.md of Session_Notes.md heeft, doet Session Pilot stap 2 voor je. Eindigt het antwoord van Claude bij geel, dan wacht hij één minuut. Stuur je geen nieuw bericht, dan start hij Close session, dat CLAUDE.md, MEMORY.md en de sessienotities zoals altijd bijwerkt, en een korte melding zegt het: \"85% tot comprimeren: je notities worden automatisch bijgewerkt (Close session)\". Bij rood doet hij dat nog één keer, daarna niet meer. Typ je binnen die minuut een bericht, dan wacht hij tot een minuut na het volgende antwoord van Claude. Een tokenwaarschuwing start dit nooit. In andere mappen gebruik je de knop Write session notes. Uitzetten: Notities automatisch bijwerken bij Settings (hoofdstuk 7)."
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Twee soorten waarschuwingen",
+      "text": "De waarschuwingen in de stappen hierboven komen bij het comprimeerpunt (een %). Een groot gesprek krijgt een eigen waarschuwing, bij een aantal tokens: \"312k tokens: elk bericht stuurt ze allemaal opnieuw, start dus een nieuwe sessie bij je volgende taak\". Die gaat over kosten, en er gaat niets verloren: elk bericht stuurt het hele gesprek opnieuw, dus je limieten raken sneller op. Start een nieuwe sessie wanneer je aan je volgende taak begint. Bij rood (500.000 tokens) vraagt ze om eerst je notities bij te werken. Hoofdstuk 11 legt de niveaus uit."
     },
     {
       "type": "h1",
@@ -250,7 +266,7 @@
       "rows": [
         [
           "Close session",
-          "In de band bij rood, in het paneel /meter, of `/meter close-session`."
+          "In de band bij rood, in het paneel /meter, of `/meter close-session`. Het start ook vanzelf bij geel en rood (hoofdstuk 4)."
         ],
         [
           "Start session",
@@ -269,7 +285,7 @@
       "path": "figures/band-routine_nl.png",
       "width": 560,
       "caption": "Figuur 2. Close session in de band: eerst de voortgang, dan het resultaat.",
-      "alt": "Twee banden: een oranje regel \"Sessie afsluiten… stap 3 van 6 · 50%\" met een balk, en een groene regel \"Je kunt deze sessie nu veilig afsluiten\"."
+      "alt": "Twee banden: een oranje regel \"Sessie afsluiten… stap 3 van 6 · 50%\" met een balk, en een groene regel \"✓ Je notities zijn bijgewerkt. Ga hier verder, of start een nieuwe sessie voor de volgende taak\"."
     },
     {
       "type": "table",
@@ -287,8 +303,8 @@
           "Wacht: Claude werkt de controle af."
         ],
         [
-          "✓ Je kunt deze sessie nu veilig afsluiten",
-          "Alles is bewaard. Sluit de sessie."
+          "✓ Je notities zijn bijgewerkt. Ga hier verder, of start een nieuwe sessie voor de volgende taak",
+          "Alles is bewaard. Werk verder in deze sessie, of start een nieuwe voor je volgende taak."
         ],
         [
           "✓ Alles is klaar om deze sessie te starten",
@@ -361,13 +377,19 @@
     },
     {
       "type": "p",
-      "text": "Korte meldingen verschijnen bij elk waarschuwingsniveau, als een limiet gereset is en als er gecomprimeerd is. Een limietwaarschuwing verschijnt één keer, ook met meerdere sessies open."
+      "text": "Korte meldingen verschijnen bij elk waarschuwingsniveau, als een limiet gereset is, als er gecomprimeerd is en als Session Pilot je notities zelf bijwerkt. Een limietwaarschuwing verschijnt één keer, ook met meerdere sessies open."
     },
     {
       "type": "callout",
       "variant": "note",
       "title": "De Haiku-lezer (standaard uit)",
       "text": "Het meeste werk van Claude is bestanden lezen, en lezen met Opus, het dure model, tikt snel aan. Met de lezer aan (On in het paneel) let de mod op hoeveel Opus leest voor één antwoord. Boven een grens (2.000 tokens, een paar bladzijden) stelt hij Opus voor om een lezer op het goedkopere Haiku de rest van het zoek- en leeswerk te laten doen. De lezer stuurt alleen terug waar het antwoord staat: het bestand, de regelnummers en precies die regels. Opus leest die regels zelf, en leest een bestand altijd zelf voor het dat wijzigt. Het paneel toont welk deel van het werk van deze sessie Haiku deed (\"Haiku 19 %\") en hoe vaak de lezer liep; Details toont de tokens per model, voor deze sessie en deze week."
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Connectors",
+      "text": "Elke connector en server die aanstaat, zet de beschrijvingen van zijn tools in elk bericht, of Claude hem nu gebruikt of niet. Het onderdeel Connectors toont hoeveel je er hebt en hoeveel er ongebruikt bleven in je laatste 10 sessies. Details toont per server de tokens die hij aan elk bericht toevoegt en in hoeveel sessies Claude hem gebruikte, in drie groepen: Connectors, Andere servers en Onderdeel van de Claude-app (die horen bij de app). Bleef een connector of andere server van minstens 500 tokens 10 sessies ongebruikt, dan noemt de band hem, bijvoorbeeld \"Claude Docs ongebruikt in 10 sessies: 680 tokens in elk bericht\". Zet hem uit in het +-menu van het berichtvak, of in Instellingen: Session Pilot toont ze alleen, hij zet nooit iets uit. De cijfers beginnen bij het eerste antwoord van elke nieuwe sessie, dus de hint kan pas na ongeveer 10 sessies komen."
     },
     {
       "type": "h2",
@@ -395,6 +417,10 @@
         [
           "`/meter demo context 93 A`",
           "Een demosessie demo-A op 93 %, getoond als andere sessie."
+        ],
+        [
+          "`/meter demo connectors`",
+          "Demo-cijfers voor het onderdeel Connectors, en de hint in de band."
         ],
         [
           "`/meter demo off`",
@@ -450,6 +476,10 @@
           "Aan"
         ],
         [
+          "Notities automatisch bijwerken",
+          "Aan"
+        ],
+        [
           "Knipperen bij rood",
           "Aan"
         ],
@@ -478,12 +508,8 @@
           "2000"
         ],
         [
-          "Context: geel vanaf (tokens)",
-          "0 (uit)"
-        ],
-        [
-          "Context: rood vanaf (tokens)",
-          "0 (uit)"
+          "Context: geel en rood vanaf (tokens)",
+          "300000 en 500000"
         ],
         [
           "Cacheklok",
@@ -496,6 +522,10 @@
         [
           "Zoekhulpen (Explore) op Haiku",
           "Uit"
+        ],
+        [
+          "Connectors: hint bij ongebruikte, ongebruikt na (sessies)",
+          "Aan, 10"
         ],
         [
           "HTML-companion",
@@ -514,7 +544,7 @@
           "Aan"
         ]
       ],
-      "keepWhole": 22
+      "keepWhole": 23
     },
     {
       "type": "callout",
@@ -573,7 +603,7 @@
         ],
         [
           "`claude plugin list`",
-          "ai-usage-meter@ai-usage-meter, versie 2.1.0, enabled. \"userConfig options not yet set\" is normaal: elke instelling heeft een standaardwaarde."
+          "ai-usage-meter@ai-usage-meter, versie 2.2.0, enabled. \"userConfig options not yet set\" is normaal: elke instelling heeft een standaardwaarde."
         ]
       ]
     },
@@ -635,11 +665,11 @@
       "rows": [
         [
           "`/meter demo here 85`",
-          "Compress oranje; \"rond de taak af en werk je sessienotities bij\" met Write session notes"
+          "Compress oranje; \"werk je sessienotities bij, daarna kun je hier verder\" met Write session notes"
         ],
         [
           "`/meter demo here 93`",
-          "Compress rood; \"start een nieuwe sessie\" knippert; Close session en Compact"
+          "Compress rood; \"werk je notities bij en start een nieuwe sessie\" knippert; Close session en Compact"
         ],
         [
           "`/meter demo 96`",
@@ -677,6 +707,22 @@
         [
           "Klik nog eens op Details",
           "Het paneel sluit"
+        ],
+        [
+          "Typ /meter demo connectors",
+          "In de band, in grijs: \"Claude Docs ongebruikt in 10 sessies: 680 tokens in elk bericht\""
+        ],
+        [
+          "Klik op Details",
+          "Na de Haiku-lezer: Connectors \"4 · ongebruikt: 2 · laatste 10 sessies\" met een knop Details"
+        ],
+        [
+          "Klik op Details naast Connectors",
+          "Drie groepen: Connectors, Andere servers, Onderdeel van de Claude-app. Claude Docs \"680 … 0 van 10\" in de waarschuwingskleur; een hulpregel onder de lijst"
+        ],
+        [
+          "Typ /meter demo off",
+          "Je echte cijfers. In de eerste sessies na de installatie geen hint in de band: die heeft 10 gemeten sessies nodig"
         ]
       ]
     },
@@ -728,8 +774,28 @@
           "Tokens per model, voor deze sessie en deze week"
         ],
         [
-          "Zet Context: geel vanaf op 50000, dan /meter demo here 40",
-          "64k tokens: rond de taak af en werk je sessienotities bij"
+          "Kijk naar Context: geel vanaf (tokens) en Context: rood vanaf (tokens)",
+          "300000 en 500000: meteen aan"
+        ],
+        [
+          "Kijk naar Notities automatisch bijwerken",
+          "Aan"
+        ],
+        [
+          "Kijk naar Connectors: hint bij ongebruikte en Connectors: ongebruikt na (sessies)",
+          "Aan, en 10"
+        ],
+        [
+          "Zet Connectors: hint bij ongebruikte uit, dan /meter demo connectors",
+          "Geen regel over Claude Docs in de band; het paneel toont hem nog (zet de hint daarna weer aan, dan /meter demo off)"
+        ],
+        [
+          "Zet Context: geel vanaf (tokens) op 50000, dan /meter demo here 40",
+          "64k tokens: elk bericht stuurt ze allemaal opnieuw, start dus een nieuwe sessie bij je volgende taak"
+        ],
+        [
+          "Klik op Details",
+          "Onder de waarschuwing: \"Elk bericht stuurt het hele gesprek opnieuw…\" (zet het gele niveau daarna terug op 300000)"
         ],
         [
           "Kijk na het antwoord van Claude naar de band",
@@ -770,11 +836,31 @@
         ],
         [
           "Klik op Close session (paneel, of band bij rood)",
-          "\"Sessie afsluiten… stap 1 van 6\" tot 6, dan \"✓ Je kunt deze sessie nu veilig afsluiten\""
+          "\"Sessie afsluiten… stap 1 van 6\" tot 6, dan \"✓ Je notities zijn bijgewerkt. Ga hier verder, of start een nieuwe sessie voor de volgende taak\""
         ],
         [
           "Kijk in de testmap",
           "CLAUDE.md, MEMORY.md en de sessienotities, ingevuld"
+        ],
+        [
+          "Typ `/meter demo here 85` en stuur dan een bericht",
+          "Geen gele waarschuwing: de notities zijn bijgewerkt. `/meter demo here 93` toont nog wel rood; daarna `/meter demo off`"
+        ],
+        [
+          "Open een nieuwe sessie in de testmap (die heeft nu CLAUDE.md). Typ `/meter demo here 85`, geef een kleine taak en wacht een minuut zonder te typen",
+          "\"85% tot comprimeren: je notities worden automatisch bijgewerkt (Close session)\", dan de stappen van Sessie afsluiten en \"✓ Je notities zijn bijgewerkt…\""
+        ],
+        [
+          "Typ `/meter demo here 93`, geef een kleine taak, wacht een minuut",
+          "Close session loopt nog één keer vanzelf; daarna niet meer bij rood. Dan `/meter demo off`"
+        ],
+        [
+          "Herhaal de stap met 85 %, maar typ binnen de minuut een nieuw bericht",
+          "Close session wacht: het start een minuut na het volgende antwoord van Claude"
+        ],
+        [
+          "Hetzelfde in een map zonder CLAUDE.md, MEMORY.md of Session_Notes.md",
+          "Niets start vanzelf; de knop Write session notes blijft"
         ],
         [
           "Doe in dezelfde sessie nog een kleine taak en klik dan opnieuw op Close session",
@@ -841,7 +927,7 @@
     },
     {
       "type": "p",
-      "text": "Elk Claude-abonnement heeft twee limieten: een per 5 uur en een per week. Die lopen vol met tokens. Een token is een klein stukje tekst, iets minder dan een woord; een bladzijde tekst is een paar honderd tokens. Alles wat Claude leest en schrijft, kost tokens. Dit hoofdstuk legt in gewone woorden uit waar ze naartoe gaan, en wat de vier hulpmiddelen van de mod doen om ze te sparen. Je hebt er geen enkele nodig: drie van de vier staan uit tot je ze aanzet."
+      "text": "Elk Claude-abonnement heeft twee limieten: een per 5 uur en een per week. Die lopen vol met tokens. Een token is een klein stukje tekst, iets minder dan een woord; een bladzijde tekst is een paar honderd tokens. Alles wat Claude leest en schrijft, kost tokens. Dit hoofdstuk legt in gewone woorden uit waar ze naartoe gaan, en wat de vijf hulpmiddelen van de mod doen om ze te sparen. Je hebt er geen enkele nodig: twee van de vijf staan uit tot je ze aanzet."
     },
     {
       "type": "h2",
@@ -858,11 +944,17 @@
     },
     {
       "type": "h2",
-      "text": "Een waarschuwing bij een aantal tokens (standaard uit)"
+      "text": "Een waarschuwing bij een aantal tokens (standaard aan)"
     },
     {
       "type": "p",
-      "text": "De band wordt normaal geel bij 80 % en rood bij 90 % van het punt waar het comprimeren begint. In een heel groot gespreksvenster (1 miljoen tokens) komt 80 % pas rond 775.000 tokens, terwijl elk bericht al lang duur is. Bij Settings (hoofdstuk 7) kun je daarom ook een aantal tokens opgeven, bijvoorbeeld geel vanaf 250.000 en rood vanaf 350.000. De waarschuwing komt dan bij wat het eerst bereikt is, en zegt welke, bijvoorbeeld \"262k tokens: rond de taak af en werk je sessienotities bij\". Laat het op 0 bij een venster van gewone grootte: dan verandert er niets."
+      "text": "De band wordt normaal geel bij 80 % en rood bij 90 % van het punt waar het comprimeren begint. Een groot gesprek krijgt daarnaast een eigen waarschuwing, bij een aantal tokens: geel vanaf 300.000 en rood vanaf 500.000. De waarschuwing komt bij wat het eerst bereikt is, en zegt welke, bijvoorbeeld \"312k tokens: elk bericht stuurt ze allemaal opnieuw, start dus een nieuwe sessie bij je volgende taak\". Ze gaat over kosten, en er gaat niets verloren: elk bericht stuurt het hele gesprek opnieuw, dus een lange sessie verbruikt je limieten sneller. Je verandert de getallen bij Settings (hoofdstuk 7); 0 zet een niveau uit."
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Gemeld: comprimeren rond 400.000 tokens",
+      "text": "Gebruikers melden dat sinds Claude Code 2.1.334 (1 december 2026) de meeste sessies met een venster van 1 miljoen tokens comprimeren rond 400.000 tokens (367.000 na de buffer van Claude Code). Dan komt 80 % rond 294.000 tokens, en de %-waarschuwing komt vóór het tokenniveau. Dat klopt met de eigen cijfers van de mod, maar het is geen officiële mededeling van Anthropic. Typ /autocompact 1M om het comprimeerpunt terug op 1 miljoen te zetten: dan komt 80 % pas rond 775.000 tokens, en dan tellen de tokenniveaus."
     },
     {
       "type": "h2",
@@ -892,6 +984,14 @@
     },
     {
       "type": "h2",
+      "text": "Connectors die je niet gebruikt (hint standaard aan)"
+    },
+    {
+      "type": "p",
+      "text": "Elke connector of server die aanstaat, voegt de beschrijvingen van zijn tools toe aan elk bericht, ook als Claude hem nooit gebruikt: van een paar honderd tot enkele duizenden tokens, bij elk bericht opnieuw verstuurd zoals de rest van het gesprek. Het onderdeel Connectors in het paneel (hoofdstuk 6) toont wat elke server kost en hoe vaak hij gebruikt werd, en de band noemt er een die je in 10 sessies niet gebruikte. Een ongebruikte connector uitzetten maakt elk bericht van elke nieuwe sessie een beetje goedkoper; zet hem weer aan als je hem nodig hebt."
+    },
+    {
+      "type": "h2",
       "text": "Goed om te weten"
     },
     {
@@ -908,7 +1008,7 @@
       "type": "callout",
       "variant": "tip",
       "title": "Een goed begin",
-      "text": "Geel vanaf 250.000 tokens, rood vanaf 350.000, de cacheklok aan, de lezer en de zoekhulpen uit. Zet die aan op dagen met veel zoekwerk, en kijk naar het aandeel van Haiku in het paneel."
+      "text": "De standaardwaarden zijn een goed begin: geel vanaf 300.000 tokens, rood vanaf 500.000, de cacheklok aan, de lezer en de zoekhulpen uit. Zet die aan op dagen met veel zoekwerk, en kijk naar het aandeel van Haiku in het paneel."
     },
     {
       "type": "h1",
@@ -999,7 +1099,7 @@
         ],
         [
           "`.claude\\usage-meter-context\\<sessie>.json`",
-          "Per sessie: mapnaam, vulling, laatste activiteit, tijd van comprimeren"
+          "Per sessie: mapnaam, vulling, laatste activiteit, tijd van comprimeren, en per server de tokens van zijn toolbeschrijvingen en het aantal aanroepen"
         ],
         [
           "`.claude\\usage-meter-settings.json`",
@@ -1013,7 +1113,7 @@
     },
     {
       "type": "p",
-      "text": "Hij leest geen login of wachtwoorden en maakt geen netwerkverbindingen. De knop Write session notes stuurt één gewoon bericht naar Claude; dat telt mee voor je limieten."
+      "text": "Hij leest geen login of wachtwoorden en maakt geen netwerkverbindingen. De knop Write session notes, en Close session als het vanzelf start, sturen elk één gewoon bericht naar Claude; dat telt mee voor je limieten. Om je connectors bij naam te noemen, vraagt hij de Claude-app om zijn lijst van servers (alleen in de desktop-app); hij zet nooit een connector aan of uit."
     },
     {
       "type": "h2",
@@ -1037,7 +1137,7 @@
     },
     {
       "type": "p",
-      "text": "Versie 1.7: eerste handleiding van de mod. MIT-licentie, © 2026 Hans Tandt."
+      "text": "Versie 2.2.0: de notities worden automatisch bijgewerkt bij geel en rood, twee soorten contextwaarschuwingen, de tokenniveaus standaard aan, en het onderdeel Connectors. Versie 1.7: eerste handleiding van de mod. MIT-licentie, © 2026 Hans Tandt."
     }
   ]
 }

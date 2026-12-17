@@ -4,22 +4,24 @@
 
 > Unofficial community project. Not affiliated with, endorsed by or sponsored by Anthropic. "Claude" is a trademark of Anthropic.
 
-Version 2.1.0 · Made by Hans Tandt · MIT licence · [What's new](CHANGELOG.md)
+Version 2.2.0 · Made by Hans Tandt · MIT licence · [What's new](CHANGELOG.md)
 
 ![The band above the prompt at green, yellow and red](images/band-levels_en.png)
 
 ## Manual
 
-The manual (17–18 pages) is in [`docs/out`](docs/out), as PDF and Word: [English](docs/out/Session_Pilot_Manual_EN.pdf) · [Français](docs/out/Session_Pilot_Manual_FR.pdf) · [Nederlands](docs/out/Session_Pilot_Manual_NL.pdf) · [Deutsch](docs/out/Session_Pilot_Manual_DE.pdf). Its text is in `docs/text_XX.json`; `py docs/make_content.py` turns it into `docs/content_XX.json`, which the general-report-builder skill builds into the PDF and Word files.
+The manual (20–22 pages) is in [`docs/out`](docs/out), as PDF and Word: [English](docs/out/Session_Pilot_Manual_EN.pdf) · [Français](docs/out/Session_Pilot_Manual_FR.pdf) · [Nederlands](docs/out/Session_Pilot_Manual_NL.pdf) · [Deutsch](docs/out/Session_Pilot_Manual_DE.pdf). Its text is in `docs/text_XX.json`; `py docs/make_content.py` turns it into `docs/content_XX.json`, which the general-report-builder skill builds into the PDF and Word files.
 
 ## What it shows
 
 - **The band above the prompt**: **Session** (5-hour limit), **Week** and **Compress** (this session's context, measured against the point where compaction starts), each with a bar, the percentage and the time to reset, plus an estimate of how many more turns like the last few fit before compaction. It adds `5h: 100% in 1h 20m` when you are on pace to run out before the reset, `limits updated 1h 10m ago` when the figures are old, and `other: MyProject 92%` when another session on this PC is at red.
-- **The session-notes warnings**: at yellow (80 % of compaction) a second line says `finish the task and update your session notes`, with a **Write session notes** button that asks Claude to write them. At red (90 %) it says `start a new session`, offers **Close session** and **Compact**, puts the same words in the status line under the prompt, and blinks until the context drops back. The warning row sits one line below the gauges, so its buttons never overlap them.
+- **The session-notes warnings**: at yellow (80 % of compaction) a second line says `update your session notes, then you can carry on here`, with a **Write session notes** button that asks Claude to write them. At red (90 %) it says `update your notes and start a new session`, offers **Close session** and **Compact**, puts the same words in the status line under the prompt, and blinks until the context drops back. The warning row sits one line below the gauges, so its buttons never overlap them.
+- **Notes written for you** (on by default): when a reply ends at yellow, Close session starts by itself after a minute without a new message, and once more at red, so `CLAUDE.md`, `MEMORY.md` and the session notes are up to date before compaction. Only in a folder that already has one of those files.
 - **The details pane** (`/meter`): both limits with reset time and pace, this session's context in tokens, a chart of what the last turns added, compactions and cost, the other live sessions on this PC, and the **Close session**, **Start session**, **Write session notes**, **Compact** and **Hide the band** buttons.
 - **Close session and Start session**: one click runs a full end-of-session or start-of-session routine (see below).
 - **The Haiku reader** (off by default): when Opus reads a lot in one turn, it gives further searching and reading to a reader on Haiku, which sends back only files, line numbers and the exact lines; Opus still reads those lines itself before it changes anything. The `/meter` pane has its On/Off switch and a token counter per model (this session and this week); mode and limit are under **Settings** in the pane.
-- **Token savers**: a cache clock in the band (`cache 42m`, then `cache cold`) with **Keep warm** in the pane; optional warnings at a token number (for example yellow from 250,000) as well as at the % of compaction; and optionally Claude Code's search helper (Explore) on Haiku. Chapter 11 of the manual explains how Claude uses tokens and what each tool can and cannot save.
+- **Token savers**: a cache clock in the band (`cache 42m`, then `cache cold`) with **Keep warm** in the pane; warnings at a token number (yellow from 300,000, red from 500,000: each message re-sends the whole conversation) as well as at the % of compaction; and optionally Claude Code's search helper (Explore) on Haiku. Chapter 11 of the manual explains how Claude uses tokens and what each tool can and cannot save.
+- **Connectors** (in the pane): each connector and server with the tokens its tool descriptions add to every message, and in how many of your last 10 sessions Claude used it. The band names one you have not used in 10 sessions that costs 500 tokens or more, so you can switch it off in the Claude app. Session Pilot only shows them; it never switches anything.
 - **Four languages**: under **Settings**, *Language* switches the band, the pane and the short messages to English, Nederlands, Français or Deutsch (or type `/meter language nl`). Button labels and the names Session, Week and Compress stay in English; what the mod sends to Claude stays in English too.
 - **The HTML companion** (asks by default): after Claude writes a long Markdown document worth re-reading (a plan, a spec, a comparison), the band asks *An HTML version of Plan.md?* and the prompt box suggests it (Tab, Enter). On a yes Claude writes `Plan.html` next to it: one self-contained page with a table of contents and diagrams drawn inside the file, so it works offline. The Markdown stays the original. Never for `CLAUDE.md`, `MEMORY.md`, session notes or task lists; two offers not taken pause it for the session.
 - **A little pixel robot** beside **Details** (an original design): it blinks now and then, scans while Claude works, its antenna shows the Compress colour, and it cheers when Close session says it is safe. Each model has its own robot (Opus a crown, Sonnet ears, Haiku a short antenna, Fable two antenna points), and a bar of five marks under it (and five chest lights) shows the effort level. In the terminal it is a short face: `[o_o]` Opus, `(o_o)` Sonnet, `{o_o}` Haiku, `<o_o>` Fable. Its size and options are under **Settings** in the pane.
@@ -44,6 +46,7 @@ On the desktop the bars are drawn as rounded bars; in the terminal as lines. In 
 | `/meter demo 85` | Demo figures for Session and Week |
 | `/meter demo here 85` | Put this session at 85 % of compaction, to see the warnings |
 | `/meter demo context 85 A` | A demo second session called `demo-A` |
+| `/meter demo connectors` | Demo figures for the Connectors section and its hint in the band |
 | `/meter demo off` | Back to your real figures |
 
 ## Settings
@@ -54,7 +57,9 @@ Open the `/meter` pane (click **Details** in the band) and click **Settings** at
 | --- | --- |
 | Limits: first and second warning | 80 % and 95 % |
 | Context: yellow and red | 80 % and 90 % of the compaction point |
-| Context: yellow and red from a number of tokens | 0 (off) |
+| Context: yellow and red from a number of tokens | 300000 and 500000 (0 switches a level off) |
+| Update the notes automatically | on |
+| Connectors: hint for unused ones, unused after (sessions) | on, 10 |
 | Cache clock, and the cache lifetime | on, 60 minutes (set 5 with an API key) |
 | Search helpers (Explore) on Haiku | off |
 | Language | en (English); nl, fr, de |
@@ -119,13 +124,14 @@ It runs beside the strip's own add-on (`usage-meter`): the mod is called `ai-usa
 
 ## How it works
 
-It hooks Claude Code's session events: the figures Claude Code reports after each reply (`session.measure`), the end of each turn, compaction, and the start and end of the session. It writes the 5-hour and weekly figures to `%USERPROFILE%\.claude\usage-meter.json` and the session's context fill to `%USERPROFILE%\.claude\usage-meter-context\<session>.json`, the same files the strip reads, and reads the other sessions' files every 30 seconds. It reads no login and makes no network calls. Every write is wrapped, so it can never break a Claude session.
+It hooks Claude Code's session events: the figures Claude Code reports after each reply (`session.measure`), the end of each turn, compaction, and the start and end of the session. It writes the 5-hour and weekly figures to `%USERPROFILE%\.claude\usage-meter.json` and the session's context fill to `%USERPROFILE%\.claude\usage-meter-context\<session>.json`, the same files the strip reads, and reads the other sessions' files every 30 seconds. It reads no login and makes no network calls; in the desktop app it asks the Claude app for its list of servers, only to name your connectors. Every write is wrapped, so it can never break a Claude session.
 
 | Path | What it is |
 | --- | --- |
 | `.claude-plugin/plugin.json` | The manifest: name, version, the `/config` settings |
 | `hooks/register.tsx` | The hooks: figures, files, toasts, warnings, commands |
 | `hooks/draw.tsx` | The band above the prompt and the `/meter` pane |
+| `hooks/connectors.ts` | The Connectors view: tokens and calls per server, added up over the last sessions |
 | `types/index.d.ts` | The data types and the mod's state |
 | `hooks/routine.ts` | Close session / Start session: the prompt text, the mod's added lines, reading the status line and hand-over |
 | `prompts/` | The two prompts the buttons send (copies of Hans's originals) |
@@ -140,7 +146,7 @@ Two prompts ship inside the mod, in [`prompts/`](prompts): `End_Session_Prompt_v
 - **Close session** (band at red, the `/meter` pane, or `/meter close-session`) sends the end-of-session check: Claude lists what the session did, compares it with `CLAUDE.md`, `MEMORY.md` and the session notes, updates them, and ends with the first message for the next session and the line `You are safe to close this session now` or `!!! It's NOT safe to close this session, risk of losing data !!! – <reason>`.
 - **Start session** (band of a new session before the first message, the `/meter` pane, or `/meter start`; in the desktop app the band only appears after the first message, so type `/meter start` as that first message) sends Prompt 0: Claude finds out whether the project is new, a re-start or broken, reads or creates the files, runs the health check, and ends with `Ready to start: YES` or `NO – <reason>`.
 - **One click does it all.** The mod fills in the project folder (and the task: the hand-over, or "propose the next step from the latest note") and adds a few lines: the click counts as "go"; in a git repository no backup files are made for files git already keeps; Claude reports each step with the mod's own tool `session_progress`; and the status line at the end.
-- **Progress and result in the band:** `Closing session… step 3 of 6 · 50%`, then `✓ Now it's safe to end this session` or `✓ Everything is ready to start this session`. A NO shows `Not safe to close: <reason>`; a reply that ends without a status line shows `Close session stopped at step 2 of 6`. Green only appears when Claude wrote YES.
+- **Progress and result in the band:** `Closing session… step 3 of 6 · 50%`, then `✓ Your notes are up to date. Carry on here, or start a new session for the next task` or `✓ Everything is ready to start this session`. A NO shows `Not safe to close: <reason>`; a reply that ends without a status line shows `Close session stopped at step 2 of 6`. Green only appears when Claude wrote YES.
 - **The hand-over:** the mod keeps Close session's first message for the next session, per project folder, and Start session sends it along.
 
 The two prompt files are copies of Hans's originals (also free on hanstandt.be as Safe Start); when an original changes, copy it here again.

@@ -3,6 +3,31 @@
 Newest version on top. How to update: unzip the new version over your mod folder, then quit and restart
 Claude Code. Your settings stay.
 
+## 2.2.0 · 17 December 2026
+
+**New**
+- **The notes are written for you.** When a reply ends at the yellow level (80 % of the compaction point), Session
+  Pilot starts Close session by itself after a minute without a new message, and once more at red. So CLAUDE.md,
+  MEMORY.md and the session notes are up to date before compaction. It only does this in a folder that already
+  has one of those files; a message within the minute makes it wait. Switch it off under **Settings**:
+  *Update the notes automatically*.
+- **Connectors.** A new pane section lists your connectors and other servers: the tokens each one puts in every
+  message, and in how many of your recent sessions it was used. The band names a connector you have not used in
+  10 sessions that costs at least 500 tokens a message, so you can switch it off in the + menu of the message
+  box or in Settings. Session Pilot only shows them; it never switches anything. Two settings: *Connectors:
+  hint for unused ones* and *Connectors: unused after (sessions)*. Try it with `/meter demo connectors`.
+
+**Changed**
+- **Carry on after your notes.** Once the notes are up to date you can keep working in the same session:
+  Close session now ends with "✓ Your notes are up to date. Carry on here, or start a new session for the next
+  task", and after it the yellow warning waits until red.
+- **Two kinds of warning.** Near the compaction point: "update your session notes, then you can carry on here"
+  (red: "update your notes and start a new session"). A large conversation: "each message re-sends them all, so
+  start a new session at your next task": that is about your limits, nothing gets lost.
+- **Token levels on by default:** yellow from 300,000 tokens, red from 500,000. A 0 you set yourself stays off.
+  Since Claude Code 2.1.334 most sessions compact at about 400,000 tokens, where the % warnings come first; the
+  token levels matter when you set the compaction point back to 1M (`/autocompact 1M`).
+
 ## 2.1.0 · 25 November 2026
 
 **New**

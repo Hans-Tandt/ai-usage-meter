@@ -1,6 +1,6 @@
 {
   "name": "ai-usage-meter",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Session Pilot (formerly the AI Usage Meter mod): your 5-hour, weekly and context figures in a band above the prompt and a /meter pane, with session-notes warnings; works with or without the AI Usage Meter strip (unofficial; not affiliated with Anthropic)",
   "author": {
     "name": "Hans Tandt"
@@ -68,6 +68,12 @@
       "description": "A short message reminding you to check paths, rules and decisions after compaction.",
       "default": true
     },
+    "autoNotes": {
+      "type": "boolean",
+      "title": "Update the notes automatically",
+      "description": "When a reply ends at the yellow context level (and once more at red), Session Pilot starts Close session by itself after a minute without a new message, so CLAUDE.md, MEMORY.md and the session notes are up to date before compaction. Only in a folder that already has CLAUDE.md, MEMORY.md or Session_Notes.md.",
+      "default": true
+    },
     "blink": {
       "type": "boolean",
       "title": "Blink at red",
@@ -95,14 +101,14 @@
     "tokenYellow": {
       "type": "number",
       "title": "Context: yellow from (tokens)",
-      "description": "Also warn yellow (finish the task, update your notes) when the conversation holds this many tokens, whatever the %. With a 1M window the % levels come late; 250000 is a good start. 0 = off.",
-      "default": 0
+      "description": "Also warn yellow when the conversation holds this many tokens, whatever the %: every message re-sends them all, so start a new session at your next task. With a 1M window the % levels come late. 0 = off.",
+      "default": 300000
     },
     "tokenRed": {
       "type": "number",
       "title": "Context: red from (tokens)",
-      "description": "Also warn red (start a new session) from this many tokens, for example 350000. 0 = off.",
-      "default": 0
+      "description": "Also warn red from this many tokens: update your notes and start a new session. 0 = off.",
+      "default": 500000
     },
     "cacheClock": {
       "type": "boolean",
@@ -138,6 +144,18 @@
       "title": "Haiku reader: from (tokens read in one turn)",
       "description": "When Opus reads more than this in one turn, it is asked once to give further reading to the Haiku reader. At least 500.",
       "default": 2000
+    },
+    "connectorHint": {
+      "type": "boolean",
+      "title": "Connectors: hint for unused ones",
+      "description": "In the band, name a connector or other server on the app's list that was not used in the last sessions (see the next setting) but puts at least 500 tokens in every message. Session Pilot only shows it: switch it off in the Claude app. The pane's Connectors section lists them all.",
+      "default": true
+    },
+    "connectorSessions": {
+      "type": "number",
+      "title": "Connectors: unused after (sessions)",
+      "description": "How many recent sessions without a call make a connector count as unused (5 to 30).",
+      "default": 10
     },
     "htmlCompanion": {
       "type": "string",
