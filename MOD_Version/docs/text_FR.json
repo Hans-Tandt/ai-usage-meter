@@ -367,7 +367,7 @@
     "Session et Week demandent un abonnement Claude avec limites d'utilisation ; avec une clé API, elles restent vides.",
     "Les chiffres se mettent à jour quand une session démarre ou répond. L'usage du Chat compte dans les limites mais ne les met pas à jour."
   ],
-  "history": "Version 2.3.0 : après une compaction, Claude relit les notes, et une nouvelle session n'est plus conseillée que pour une longue conversation. Version 1.7 : premier manuel du mod. Licence MIT, © 2026 Hans Tandt.",
+  "history": "Version 2.3.0 : Claude relit les notes après une compaction. Licence MIT, © 2026 Hans Tandt.",
   "h_cs": "5. Fermer et ouvrir une session en sécurité",
   "p_cs": "Deux boutons lancent deux prompts fournis avec le mod. Close session vérifie tout ce que la session a fait et l'enregistre dans CLAUDE.md, MEMORY.md et les notes de session. Start session lit ces fichiers dans la session suivante, ou les crée dans un nouveau projet, et reprend là où vous vous êtes arrêté. Si vous relancez Close session plus tard dans la même session, il met à jour la note déjà écrite au lieu d'en ajouter une deuxième : les étapes ouvertes restent mot pour mot, et les notes plus anciennes ne sont jamais raccourcies.",
   "fig3": "Figure 2. Close session dans le bandeau : d'abord la progression, puis le résultat.",

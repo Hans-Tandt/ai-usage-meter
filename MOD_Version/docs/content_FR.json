@@ -1150,7 +1150,7 @@
     },
     {
       "type": "p",
-      "text": "Version 2.3.0 : après une compaction, Claude relit les notes, et une nouvelle session n'est plus conseillée que pour une longue conversation. Version 1.7 : premier manuel du mod. Licence MIT, © 2026 Hans Tandt."
+      "text": "Version 2.3.0 : Claude relit les notes après une compaction. Licence MIT, © 2026 Hans Tandt."
     }
   ]
 }
