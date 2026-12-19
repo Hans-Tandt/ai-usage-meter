@@ -143,6 +143,7 @@ declare module 'claude-code' {
       connectorRows: ConnectorRow[] // the Connectors view: each server over the last sessions
       connectorAsks: number // times this session asked the app for its connector list (LIST_TRIES = done)
       connectorsOpen: boolean // the pane's Connectors details are open
+      updateTo: string | null // a newer version of the mod on hanstandt.be; null: none known, or the check is off
       connectorDemo: boolean // /meter demo connectors: the demo rows stay until /meter demo off
       notesDone: boolean // Close session said YES: no yellow warning until red (cleared when the context drops)
       notesAtRed: boolean // and it did so at red: no compaction warning any more (cleared with notesDone)

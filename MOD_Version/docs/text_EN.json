@@ -127,7 +127,7 @@
       "Hide the band. `/meter band on` shows it again."
     ]
   ],
-  "p5": "Short messages (toasts) appear at each warning level, when a limit resets, when compaction has run and when Session Pilot updates your notes by itself. A limit warning shows once, even with several sessions open.",
+  "p5": "Short messages (toasts) appear at each warning level, when a limit resets, when compaction has run, when Session Pilot updates your notes by itself, and when there is a new version of the mod. A limit warning shows once, even with several sessions open. A new version also shows at the bottom of the pane, until you have installed it: download it, unzip it over your mod folder, then quit and restart Claude Code. The mod never downloads or installs anything by itself.",
   "reader_t": "The Haiku reader (off by default)",
   "reader": "Most of Claude's work is reading files, and reading with Opus, the expensive model, adds up fast. With the reader on (On in the pane), the mod watches how much Opus reads for one answer. Above a limit (2,000 tokens, a few pages), it suggests that Opus lets a reader on the cheaper Haiku do the rest of the searching and reading. The reader sends back only where the answer is: the file, the line numbers and those exact lines. Opus reads those lines itself, and always reads a file itself before it changes it. The pane shows how much of this session's work Haiku did (\"Haiku 19 %\") and how often the reader ran; Details shows the tokens per model for this session and this week.",
   "h5b": "See the warnings with demo figures",
@@ -147,6 +147,10 @@
     [
       "`/meter demo connectors`",
       "Demo figures for the Connectors section, and its hint in the band."
+    ],
+    [
+      "`/meter demo update`",
+      "The message about a new version, also at the bottom of the pane."
     ],
     [
       "`/meter demo off`",
@@ -183,6 +187,10 @@
     ],
     [
       "Message when compaction has run",
+      "On"
+    ],
+    [
+      "Check for a new version once a day",
       "On"
     ],
     [
@@ -358,7 +366,7 @@
       "Whether the band is hidden, and which limit warnings were already shown"
     ]
   ],
-  "privacy": "It reads no login or credentials and makes no network calls. The Write session notes button, and Close session when it starts by itself, each send one ordinary message to Claude in your session; it counts toward your limits like any message. To name your connectors it asks the Claude app for its list of servers (desktop app only); it never switches a connector on or off.",
+  "privacy": "It reads no login or credentials and sends none of your data anywhere. Its only network call: once a day it reads the newest version number from hanstandt.be, to tell you when there is a new version. Like any website, hanstandt.be then sees your IP address. Switch it off with Check for a new version once a day (chapter 7). The Write session notes button, and Close session when it starts by itself, each send one ordinary message to Claude in your session; it counts toward your limits like any message. To name your connectors it asks the Claude app for its list of servers (desktop app only); it never switches a connector on or off.",
   "h9c": "Check it",
   "check": "In the `MOD_Version` folder, `claude plugin validate .` checks the plugin the way Claude Code loads it, and `claude plugin test .` runs its tests on the terminal and desktop surfaces.",
   "h9d": "Limits",
@@ -367,7 +375,7 @@
     "Session and Week need a Claude plan with usage limits; with an API key they stay empty.",
     "Figures refresh when a session starts or replies. Chat use counts toward the limits but does not update them."
   ],
-  "history": "Version 2.3.0: after compaction Claude reads the notes again, and a new session is only advised for a long conversation. Version 2.2.0: the notes are updated automatically at yellow and red, two kinds of context warning, the token levels on by default, and the Connectors view. Version 1.7: first manual of the mod. MIT licence, © 2026 Hans Tandt.",
+  "history": "Version 2.3.0: after compaction Claude reads the notes again, and a message tells you when there is a new version. MIT licence, © 2026 Hans Tandt.",
   "h_cs": "5. Close and start a session safely",
   "p_cs": "Two buttons run two prompts that come with the mod. Close session checks everything this session did and saves it in CLAUDE.md, MEMORY.md and the session notes. Start session reads those files in the next session, or creates them in a new project, and continues where you stopped. Run Close session again later in the same session, and it updates the note it already wrote instead of adding a second one: the open steps stay word for word, and older notes are never shortened.",
   "fig3": "Figure 2. Close session in the band: first its progress, then the result.",
@@ -533,6 +541,10 @@
         [
           "Type /meter demo off",
           "Your real figures. In the first sessions after installing, no hint in the band: it needs 10 measured sessions"
+        ],
+        [
+          "Type /meter demo update, then click Details",
+          "A short message: version 99.0.0 is available; at the bottom of the pane: \"New version 99.0.0 (you have 2.3.0)…\". Then /meter demo off: the line is gone"
         ]
       ]
     ],
@@ -581,6 +593,10 @@
         ],
         [
           "Look at Re-read the notes after compaction",
+          "On"
+        ],
+        [
+          "Look at Check for a new version once a day",
           "On"
         ],
         [

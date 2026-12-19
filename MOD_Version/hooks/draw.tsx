@@ -4,6 +4,7 @@ import type { ConnectorRow, ContextInfo, MeterSettings, OtherSession, Routine, S
 import { HINT_TOKENS, unusedConnector } from './connectors'
 import { robot, type RobotModel, type RobotState } from './robot'
 import { haikuShare, totalTokens, type ModelTokens } from './reader'
+import { UPDATE_PAGE } from './update'
 import { LANG_NAMES, toLang, tr, type Strings } from './i18n'
 
 // What the band and the pane draw. Pure functions of plain data: every surface (terminal, desktop) gets the same tree.
@@ -43,6 +44,7 @@ export type View = {
     week: { tokens: ModelTokens; runs: number } | null // all sessions, this weekly window
     helpersMoved: number // Explore helpers started on Haiku
   }
+  updateTo: string | null // a newer version of the mod than this one, when hanstandt.be has one
   config: { open: boolean; rows: SettingRow[] } // the pane's Settings section: the mod's own /config rows
   html: { offer: { name: string; update: boolean } | null } // an HTML version on offer (hooks/html.ts)
   // The Connectors view: per MCP server, its tokens in every message and its use over the last sessions
@@ -827,6 +829,11 @@ export function pane(kit: Kit, v: View, columns: number, act: Actions) {
       </Box>
       {v.config.open && settingsSection(kit, v, act)}
       {v.modelName && <Text dimColor>{L.model(v.modelName)}</Text>}
+      {v.updateTo && (
+        <Text color={s.colorWarn} bold>
+          {L.updateLine(v.updateTo, VERSION, UPDATE_PAGE)}
+        </Text>
+      )}
       <Text dimColor>Session Pilot {VERSION} · Hans Tandt · hanstandt.be</Text>
     </Box>
   )

@@ -64,6 +64,10 @@ def main():
     digest = hashlib.sha256(out.read_bytes()).hexdigest()
     print(f"{out}  ({len(files)} files, {out.stat().st_size // 1024} KB)")
     print(f"SHA-256 {digest}")
+    # What the mod reads once a day (hooks/update.ts). It goes online as mod-latest.json, AFTER the zip.
+    latest = DIST / "mod-latest.json"
+    latest.write_text(json.dumps({"version": version}) + "\n", encoding="utf-8")
+    print(f"{latest}  (put it online only after the zip)")
 
 
 if __name__ == "__main__":

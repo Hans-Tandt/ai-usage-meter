@@ -381,7 +381,7 @@
     },
     {
       "type": "p",
-      "text": "Korte meldingen verschijnen bij elk waarschuwingsniveau, als een limiet gereset is, als er gecomprimeerd is en als Session Pilot je notities zelf bijwerkt. Een limietwaarschuwing verschijnt één keer, ook met meerdere sessies open."
+      "text": "Korte meldingen verschijnen bij elk waarschuwingsniveau, als een limiet gereset is, als er gecomprimeerd is, als Session Pilot je notities zelf bijwerkt en als er een nieuwe versie van de mod is. Een limietwaarschuwing verschijnt één keer, ook met meerdere sessies open. Een nieuwe versie staat ook onderaan het paneel, tot je ze geïnstalleerd hebt: download ze, pak ze uit over je mod-map, sluit Claude Code af en start het opnieuw. De mod downloadt of installeert nooit iets vanzelf."
     },
     {
       "type": "callout",
@@ -425,6 +425,10 @@
         [
           "`/meter demo connectors`",
           "Demo-cijfers voor het onderdeel Connectors, en de hint in de band."
+        ],
+        [
+          "`/meter demo update`",
+          "De melding over een nieuwe versie, ook onderaan het paneel."
         ],
         [
           "`/meter demo off`",
@@ -477,6 +481,10 @@
         ],
         [
           "Melding na het comprimeren",
+          "Aan"
+        ],
+        [
+          "Eén keer per dag kijken of er een nieuwe versie is",
           "Aan"
         ],
         [
@@ -731,6 +739,10 @@
         [
           "Typ /meter demo off",
           "Je echte cijfers. In de eerste sessies na de installatie geen hint in de band: die heeft 10 gemeten sessies nodig"
+        ],
+        [
+          "Typ /meter demo update en klik dan op Details",
+          "Een korte melding: versie 99.0.0 is beschikbaar; onderaan het paneel: \"Nieuwe versie 99.0.0 (je hebt 2.3.0)…\". Daarna /meter demo off: de regel is weg"
         ]
       ]
     },
@@ -791,6 +803,10 @@
         ],
         [
           "Kijk naar Notities opnieuw lezen na het comprimeren",
+          "Aan"
+        ],
+        [
+          "Kijk naar Eén keer per dag kijken of er een nieuwe versie is",
           "Aan"
         ],
         [
@@ -1129,7 +1145,7 @@
     },
     {
       "type": "p",
-      "text": "Hij leest geen login of wachtwoorden en maakt geen netwerkverbindingen. De knop Write session notes, en Close session als het vanzelf start, sturen elk één gewoon bericht naar Claude; dat telt mee voor je limieten. Om je connectors bij naam te noemen, vraagt hij de Claude-app om zijn lijst van servers (alleen in de desktop-app); hij zet nooit een connector aan of uit."
+      "text": "Hij leest geen login of wachtwoorden en stuurt geen gegevens van jou door. Zijn enige netwerkverbinding: één keer per dag leest hij het nieuwste versienummer op hanstandt.be, om je te melden dat er een nieuwe versie is. Zoals elke website ziet hanstandt.be dan je IP-adres. Je zet het uit met Eén keer per dag kijken of er een nieuwe versie is (hoofdstuk 7). De knop Write session notes, en Close session als het vanzelf start, sturen elk één gewoon bericht naar Claude; dat telt mee voor je limieten. Om je connectors bij naam te noemen, vraagt hij de Claude-app om zijn lijst van servers (alleen in de desktop-app); hij zet nooit een connector aan of uit."
     },
     {
       "type": "h2",
@@ -1153,7 +1169,7 @@
     },
     {
       "type": "p",
-      "text": "Versie 2.3.0: na het comprimeren leest Claude de notities opnieuw, en een nieuwe sessie wordt alleen nog aangeraden bij een lang gesprek. Versie 2.2.0: de notities worden automatisch bijgewerkt bij geel en rood, twee soorten contextwaarschuwingen, de tokenniveaus standaard aan, en het onderdeel Connectors. Versie 1.7: eerste handleiding van de mod. MIT-licentie, © 2026 Hans Tandt."
+      "text": "Versie 2.3.0: na het comprimeren leest Claude de notities opnieuw, en een nieuwe sessie wordt alleen nog aangeraden bij een lang gesprek; een melding als er een nieuwe versie is. Versie 2.2.0: de notities worden automatisch bijgewerkt bij geel en rood, twee soorten contextwaarschuwingen, de tokenniveaus standaard aan, en het onderdeel Connectors. Versie 1.7: eerste handleiding van de mod. MIT-licentie, © 2026 Hans Tandt."
     }
   ]
 }

@@ -151,6 +151,9 @@ export type Strings = {
   demoOff: string
   demoHere: (pct: number) => string
   demoConnectors: string
+  demoUpdate: string
+  updateToast: (version: string, own: string, page: string) => string // a new version: the short message
+  updateLine: (version: string, own: string, page: string) => string // the same, at the bottom of the pane
   demoContext: (name: string, pct: number) => string
   demoLimits: (pct: number, week: number) => string
 }
@@ -270,6 +273,7 @@ const EN: Strings = {
     notify: 'Message at the limit warnings',
     notifyReset: 'Message when a limit resets',
     notifyCompaction: 'Message when compaction has run',
+    checkUpdates: 'Check for a new version once a day',
     autoNotes: 'Update the notes automatically',
     rereadNotes: 'Re-read the notes after compaction',
     blink: 'Blink at red',
@@ -321,6 +325,9 @@ const EN: Strings = {
   languageUsage: 'Usage: /meter language en|nl|fr|de',
   demoOff: 'Meter back to your real figures; demo sessions ended.',
   demoHere: pct => `Demo: this session at ${pct}% of compaction (until Claude's next reply). /meter demo off ends it.`,
+  demoUpdate: 'Demo of the new-version message: see also the bottom of the pane. Type /meter demo off to stop.',
+  updateToast: (v, own, page) => `version ${v} is available (you have ${own}). Download it from ${page}`,
+  updateLine: (v, own, page) => `New version ${v} (you have ${own}). Download it from ${page}, unzip it over your mod folder, then restart Claude Code.`,
   demoConnectors: 'Demo connector figures: open Details, then Details next to Connectors. Type /meter demo off to stop.',
   demoContext: (name, pct) => `Demo session "${name}" at ${pct}% of compaction. Type /meter demo off to end it.`,
   demoLimits: (pct, week) => `Demo: 5h at ${pct}%, week at ${week}%. Type /meter demo off to go back.`,
@@ -441,6 +448,7 @@ const NL: Strings = {
     notify: 'Melding bij de limietwaarschuwingen',
     notifyReset: 'Melding als een limiet gereset is',
     notifyCompaction: 'Melding na het comprimeren',
+    checkUpdates: 'Eén keer per dag kijken of er een nieuwe versie is',
     autoNotes: 'Notities automatisch bijwerken',
     rereadNotes: 'Notities opnieuw lezen na het comprimeren',
     blink: 'Knipperen bij rood',
@@ -492,6 +500,9 @@ const NL: Strings = {
   languageUsage: 'Gebruik: /meter language en|nl|fr|de',
   demoOff: 'Meter terug op je echte cijfers; demosessies beëindigd.',
   demoHere: pct => `Demo: deze sessie op ${pct}% van het comprimeren (tot het volgende antwoord van Claude). /meter demo off beëindigt het.`,
+  demoUpdate: 'Demo van de melding over een nieuwe versie: kijk ook onderaan het paneel. Typ /meter demo off om te stoppen.',
+  updateToast: (v, own, page) => `versie ${v} is beschikbaar (je hebt ${own}). Download ze op ${page}`,
+  updateLine: (v, own, page) => `Nieuwe versie ${v} (je hebt ${own}). Download ze op ${page}, pak ze uit over je mod-map en herstart Claude Code.`,
   demoConnectors: 'Demo-cijfers voor de connectors: open Details en dan Details naast Connectors. Typ /meter demo off om te stoppen.',
   demoContext: (name, pct) => `Demosessie "${name}" op ${pct}% van het comprimeren. Typ /meter demo off om te stoppen.`,
   demoLimits: (pct, week) => `Demo: 5 uur op ${pct}%, week op ${week}%. Typ /meter demo off om terug te gaan.`,
@@ -612,6 +623,7 @@ const FR: Strings = {
     notify: 'Message aux alertes de limite',
     notifyReset: "Message à la remise à zéro d'une limite",
     notifyCompaction: 'Message après une compaction',
+    checkUpdates: 'Chercher une nouvelle version une fois par jour',
     autoNotes: 'Mettre à jour les notes automatiquement',
     rereadNotes: 'Relire les notes après une compaction',
     blink: 'Clignoter au rouge',
@@ -663,6 +675,9 @@ const FR: Strings = {
   languageUsage: 'Usage : /meter language en|nl|fr|de',
   demoOff: 'Retour à vos vrais chiffres ; sessions de démonstration terminées.',
   demoHere: pct => `Démo : cette session à ${pct} % de la compaction (jusqu'à la prochaine réponse de Claude). /meter demo off l'arrête.`,
+  demoUpdate: 'Démo du message de nouvelle version : regardez aussi en bas du panneau. Tapez /meter demo off pour arrêter.',
+  updateToast: (v, own, page) => `la version ${v} est disponible (vous avez la ${own}). Téléchargez-la sur ${page}`,
+  updateLine: (v, own, page) => `Nouvelle version ${v} (vous avez la ${own}). Téléchargez-la sur ${page}, décompressez-la dans le dossier du mod, puis redémarrez Claude Code.`,
   demoConnectors: 'Chiffres de démo des connecteurs : ouvrez Details, puis Details à côté de Connecteurs. Tapez /meter demo off pour arrêter.',
   demoContext: (name, pct) => `Session de démo « ${name} » à ${pct} % de la compaction. Tapez /meter demo off pour l'arrêter.`,
   demoLimits: (pct, week) => `Démo : 5 h à ${pct} %, semaine à ${week} %. Tapez /meter demo off pour revenir.`,
@@ -783,6 +798,7 @@ const DE: Strings = {
     notify: 'Meldung bei den Limitwarnungen',
     notifyReset: 'Meldung beim Zurücksetzen eines Limits',
     notifyCompaction: 'Meldung nach einer Komprimierung',
+    checkUpdates: 'Einmal am Tag nach einer neuen Version suchen',
     autoNotes: 'Notizen automatisch aktualisieren',
     rereadNotes: 'Notizen nach einer Komprimierung erneut lesen',
     blink: 'Bei Rot blinken',
@@ -834,6 +850,9 @@ const DE: Strings = {
   languageUsage: 'Verwendung: /meter language en|nl|fr|de',
   demoOff: 'Wieder Ihre echten Werte; Demo-Sitzungen beendet.',
   demoHere: pct => `Demo: diese Sitzung bei ${pct} % der Komprimierung (bis zu Claudes nächster Antwort). /meter demo off beendet es.`,
+  demoUpdate: 'Demo der Meldung über eine neue Version: siehe auch unten im Bereich. Tippen Sie /meter demo off zum Beenden.',
+  updateToast: (v, own, page) => `Version ${v} ist verfügbar (Sie haben ${own}). Download auf ${page}`,
+  updateLine: (v, own, page) => `Neue Version ${v} (Sie haben ${own}). Laden Sie sie von ${page} herunter, entpacken Sie sie über Ihren Mod-Ordner und starten Sie Claude Code neu.`,
   demoConnectors: 'Demo-Zahlen der Konnektoren: Öffnen Sie Details, dann Details neben Konnektoren. Tippen Sie /meter demo off zum Beenden.',
   demoContext: (name, pct) => `Demo-Sitzung „${name}“ bei ${pct} % der Komprimierung. Tippen Sie /meter demo off, um sie zu beenden.`,
   demoLimits: (pct, week) => `Demo: 5 h bei ${pct} %, Woche bei ${week} %. Tippen Sie /meter demo off, um zurückzukehren.`,

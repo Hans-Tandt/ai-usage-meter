@@ -127,7 +127,7 @@
       "Masquer le bandeau. `/meter band on` le réaffiche."
     ]
   ],
-  "p5": "De courts messages apparaissent à chaque seuil d'alerte, quand une limite est réinitialisée, quand une compaction a eu lieu et quand Session Pilot met vos notes à jour tout seul. Une alerte de limite ne s'affiche qu'une fois, même avec plusieurs sessions ouvertes.",
+  "p5": "De courts messages apparaissent à chaque seuil d'alerte, quand une limite est réinitialisée, quand une compaction a eu lieu, quand Session Pilot met vos notes à jour tout seul et quand une nouvelle version du mod existe. Une alerte de limite ne s'affiche qu'une fois, même avec plusieurs sessions ouvertes. Une nouvelle version s'affiche aussi en bas du panneau, jusqu'à son installation : téléchargez-la, décompressez-la dans le dossier du mod, puis quittez et redémarrez Claude Code. Le mod ne télécharge et n'installe jamais rien tout seul.",
   "reader_t": "Le lecteur Haiku (désactivé par défaut)",
   "reader": "L'essentiel du travail de Claude consiste à lire des fichiers, et lire avec Opus, le modèle le plus cher, coûte vite beaucoup. Avec le lecteur activé (On dans le panneau), le mod surveille combien Opus lit pour une réponse. Au-delà d'une limite (2 000 tokens, quelques pages), il propose à Opus de laisser un lecteur sur Haiku, moins cher, faire le reste des recherches et des lectures. Le lecteur ne renvoie que l'endroit de la réponse : le fichier, les numéros de ligne et ces lignes exactes. Opus lit ces lignes lui-même, et lit toujours un fichier lui-même avant de le modifier. Le panneau montre la part du travail de cette session faite par Haiku (« Haiku 19 % ») et le nombre de passages du lecteur ; Details montre les tokens par modèle, pour cette session et cette semaine.",
   "h5b": "Voir les alertes avec des chiffres de démonstration",
@@ -147,6 +147,10 @@
     [
       "`/meter demo connectors`",
       "Des chiffres de démonstration pour la section Connecteurs, et son signal dans le bandeau."
+    ],
+    [
+      "`/meter demo update`",
+      "Le message de nouvelle version, aussi en bas du panneau."
     ],
     [
       "`/meter demo off`",
@@ -183,6 +187,10 @@
     ],
     [
       "Message après une compaction",
+      "Activé"
+    ],
+    [
+      "Chercher une nouvelle version une fois par jour",
       "Activé"
     ],
     [
@@ -358,7 +366,7 @@
       "Si le bandeau est masqué, et quelles alertes de limite ont déjà été affichées"
     ]
   ],
-  "privacy": "Il ne lit ni identifiants ni mots de passe et ne fait aucun appel réseau. Le bouton Write session notes, et Close session quand il démarre tout seul, envoient chacun un message ordinaire à Claude dans votre session : il compte dans vos limites comme tout message. Pour nommer vos connecteurs, il demande à l'app Claude sa liste de serveurs (app de bureau uniquement) ; il n'active ni ne désactive jamais un connecteur.",
+  "privacy": "Il ne lit ni identifiants ni mots de passe et n'envoie aucune de vos données. Son seul appel réseau : une fois par jour, il lit le numéro de la dernière version sur hanstandt.be, pour vous signaler une nouvelle version. Comme tout site web, hanstandt.be voit alors votre adresse IP. Pour le désactiver : Chercher une nouvelle version une fois par jour (chapitre 7). Le bouton Write session notes, et Close session quand il démarre tout seul, envoient chacun un message ordinaire à Claude dans votre session : il compte dans vos limites comme tout message. Pour nommer vos connecteurs, il demande à l'app Claude sa liste de serveurs (app de bureau uniquement) ; il n'active ni ne désactive jamais un connecteur.",
   "h9c": "Le vérifier",
   "check": "Dans le dossier `MOD_Version`, `claude plugin validate .` vérifie le plugin comme Claude Code le charge, et `claude plugin test .` lance ses tests dans le terminal et dans l'application.",
   "h9d": "Limites",
@@ -367,7 +375,7 @@
     "Session et Week demandent un abonnement Claude avec limites d'utilisation ; avec une clé API, elles restent vides.",
     "Les chiffres se mettent à jour quand une session démarre ou répond. L'usage du Chat compte dans les limites mais ne les met pas à jour."
   ],
-  "history": "Version 2.3.0 : Claude relit les notes après une compaction. Licence MIT, © 2026 Hans Tandt.",
+  "history": "Version 2.3.0 : Claude relit les notes après une compaction ; un message signale une nouvelle version. Licence MIT, © 2026 Hans Tandt.",
   "h_cs": "5. Fermer et ouvrir une session en sécurité",
   "p_cs": "Deux boutons lancent deux prompts fournis avec le mod. Close session vérifie tout ce que la session a fait et l'enregistre dans CLAUDE.md, MEMORY.md et les notes de session. Start session lit ces fichiers dans la session suivante, ou les crée dans un nouveau projet, et reprend là où vous vous êtes arrêté. Si vous relancez Close session plus tard dans la même session, il met à jour la note déjà écrite au lieu d'en ajouter une deuxième : les étapes ouvertes restent mot pour mot, et les notes plus anciennes ne sont jamais raccourcies.",
   "fig3": "Figure 2. Close session dans le bandeau : d'abord la progression, puis le résultat.",
@@ -533,6 +541,10 @@
         [
           "Tapez /meter demo off",
           "Vos vrais chiffres. Dans les premières sessions après l'installation, pas de signal dans le bandeau : il lui faut 10 sessions mesurées"
+        ],
+        [
+          "Tapez /meter demo update, puis cliquez sur Details",
+          "Un court message : la version 99.0.0 est disponible ; en bas du panneau : « Nouvelle version 99.0.0 (vous avez la 2.3.0)… ». Puis /meter demo off : la ligne disparaît"
         ]
       ]
     ],
@@ -581,6 +593,10 @@
         ],
         [
           "Regardez Relire les notes après une compaction",
+          "Activé"
+        ],
+        [
+          "Regardez Chercher une nouvelle version une fois par jour",
           "Activé"
         ],
         [

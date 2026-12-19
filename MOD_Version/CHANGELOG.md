@@ -10,6 +10,10 @@ Claude Code. Your settings stay.
   CLAUDE.md, MEMORY.md and the latest session note again before it goes on, also in the middle of a task. It costs
   no extra message. Only in a folder that has one of those files. Switch it off under **Settings**:
   *Re-read the notes after compaction*.
+- **A message when there is a new version.** Once a day Session Pilot reads the newest version number from hanstandt.be
+  and tells you when yours is older, with the download page. It sends none of your data (like any website,
+  hanstandt.be sees your IP address) and never installs anything by itself. Switch it off under **Settings**:
+  *Check for a new version once a day*. `/meter demo update` shows the message.
 
 **Changed**
 - **A new session is only advised when it saves tokens**: in a long conversation, from 300,000 tokens. Near the

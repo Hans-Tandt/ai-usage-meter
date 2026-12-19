@@ -378,7 +378,7 @@
     },
     {
       "type": "p",
-      "text": "De courts messages apparaissent à chaque seuil d'alerte, quand une limite est réinitialisée, quand une compaction a eu lieu et quand Session Pilot met vos notes à jour tout seul. Une alerte de limite ne s'affiche qu'une fois, même avec plusieurs sessions ouvertes."
+      "text": "De courts messages apparaissent à chaque seuil d'alerte, quand une limite est réinitialisée, quand une compaction a eu lieu, quand Session Pilot met vos notes à jour tout seul et quand une nouvelle version du mod existe. Une alerte de limite ne s'affiche qu'une fois, même avec plusieurs sessions ouvertes. Une nouvelle version s'affiche aussi en bas du panneau, jusqu'à son installation : téléchargez-la, décompressez-la dans le dossier du mod, puis quittez et redémarrez Claude Code. Le mod ne télécharge et n'installe jamais rien tout seul."
     },
     {
       "type": "callout",
@@ -422,6 +422,10 @@
         [
           "`/meter demo connectors`",
           "Des chiffres de démonstration pour la section Connecteurs, et son signal dans le bandeau."
+        ],
+        [
+          "`/meter demo update`",
+          "Le message de nouvelle version, aussi en bas du panneau."
         ],
         [
           "`/meter demo off`",
@@ -474,6 +478,10 @@
         ],
         [
           "Message après une compaction",
+          "Activé"
+        ],
+        [
+          "Chercher une nouvelle version une fois par jour",
           "Activé"
         ],
         [
@@ -728,6 +736,10 @@
         [
           "Tapez /meter demo off",
           "Vos vrais chiffres. Dans les premières sessions après l'installation, pas de signal dans le bandeau : il lui faut 10 sessions mesurées"
+        ],
+        [
+          "Tapez /meter demo update, puis cliquez sur Details",
+          "Un court message : la version 99.0.0 est disponible ; en bas du panneau : « Nouvelle version 99.0.0 (vous avez la 2.3.0)… ». Puis /meter demo off : la ligne disparaît"
         ]
       ]
     },
@@ -788,6 +800,10 @@
         ],
         [
           "Regardez Relire les notes après une compaction",
+          "Activé"
+        ],
+        [
+          "Regardez Chercher une nouvelle version une fois par jour",
           "Activé"
         ],
         [
@@ -1126,7 +1142,7 @@
     },
     {
       "type": "p",
-      "text": "Il ne lit ni identifiants ni mots de passe et ne fait aucun appel réseau. Le bouton Write session notes, et Close session quand il démarre tout seul, envoient chacun un message ordinaire à Claude dans votre session : il compte dans vos limites comme tout message. Pour nommer vos connecteurs, il demande à l'app Claude sa liste de serveurs (app de bureau uniquement) ; il n'active ni ne désactive jamais un connecteur."
+      "text": "Il ne lit ni identifiants ni mots de passe et n'envoie aucune de vos données. Son seul appel réseau : une fois par jour, il lit le numéro de la dernière version sur hanstandt.be, pour vous signaler une nouvelle version. Comme tout site web, hanstandt.be voit alors votre adresse IP. Pour le désactiver : Chercher une nouvelle version une fois par jour (chapitre 7). Le bouton Write session notes, et Close session quand il démarre tout seul, envoient chacun un message ordinaire à Claude dans votre session : il compte dans vos limites comme tout message. Pour nommer vos connecteurs, il demande à l'app Claude sa liste de serveurs (app de bureau uniquement) ; il n'active ni ne désactive jamais un connecteur."
     },
     {
       "type": "h2",
@@ -1150,7 +1166,7 @@
     },
     {
       "type": "p",
-      "text": "Version 2.3.0 : Claude relit les notes après une compaction. Licence MIT, © 2026 Hans Tandt."
+      "text": "Version 2.3.0 : Claude relit les notes après une compaction ; un message signale une nouvelle version. Licence MIT, © 2026 Hans Tandt."
     }
   ]
 }

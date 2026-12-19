@@ -127,7 +127,7 @@
       "De band te verbergen. `/meter band on` toont hem weer."
     ]
   ],
-  "p5": "Korte meldingen verschijnen bij elk waarschuwingsniveau, als een limiet gereset is, als er gecomprimeerd is en als Session Pilot je notities zelf bijwerkt. Een limietwaarschuwing verschijnt één keer, ook met meerdere sessies open.",
+  "p5": "Korte meldingen verschijnen bij elk waarschuwingsniveau, als een limiet gereset is, als er gecomprimeerd is, als Session Pilot je notities zelf bijwerkt en als er een nieuwe versie van de mod is. Een limietwaarschuwing verschijnt één keer, ook met meerdere sessies open. Een nieuwe versie staat ook onderaan het paneel, tot je ze geïnstalleerd hebt: download ze, pak ze uit over je mod-map, sluit Claude Code af en start het opnieuw. De mod downloadt of installeert nooit iets vanzelf.",
   "reader_t": "De Haiku-lezer (standaard uit)",
   "reader": "Het meeste werk van Claude is bestanden lezen, en lezen met Opus, het dure model, tikt snel aan. Met de lezer aan (On in het paneel) let de mod op hoeveel Opus leest voor één antwoord. Boven een grens (2.000 tokens, een paar bladzijden) stelt hij Opus voor om een lezer op het goedkopere Haiku de rest van het zoek- en leeswerk te laten doen. De lezer stuurt alleen terug waar het antwoord staat: het bestand, de regelnummers en precies die regels. Opus leest die regels zelf, en leest een bestand altijd zelf voor het dat wijzigt. Het paneel toont welk deel van het werk van deze sessie Haiku deed (\"Haiku 19 %\") en hoe vaak de lezer liep; Details toont de tokens per model, voor deze sessie en deze week.",
   "h5b": "Zie de waarschuwingen met democijfers",
@@ -147,6 +147,10 @@
     [
       "`/meter demo connectors`",
       "Demo-cijfers voor het onderdeel Connectors, en de hint in de band."
+    ],
+    [
+      "`/meter demo update`",
+      "De melding over een nieuwe versie, ook onderaan het paneel."
     ],
     [
       "`/meter demo off`",
@@ -183,6 +187,10 @@
     ],
     [
       "Melding na het comprimeren",
+      "Aan"
+    ],
+    [
+      "Eén keer per dag kijken of er een nieuwe versie is",
       "Aan"
     ],
     [
@@ -358,7 +366,7 @@
       "Of de band verborgen is, en welke limietwaarschuwingen al getoond zijn"
     ]
   ],
-  "privacy": "Hij leest geen login of wachtwoorden en maakt geen netwerkverbindingen. De knop Write session notes, en Close session als het vanzelf start, sturen elk één gewoon bericht naar Claude; dat telt mee voor je limieten. Om je connectors bij naam te noemen, vraagt hij de Claude-app om zijn lijst van servers (alleen in de desktop-app); hij zet nooit een connector aan of uit.",
+  "privacy": "Hij leest geen login of wachtwoorden en stuurt geen gegevens van jou door. Zijn enige netwerkverbinding: één keer per dag leest hij het nieuwste versienummer op hanstandt.be, om je te melden dat er een nieuwe versie is. Zoals elke website ziet hanstandt.be dan je IP-adres. Je zet het uit met Eén keer per dag kijken of er een nieuwe versie is (hoofdstuk 7). De knop Write session notes, en Close session als het vanzelf start, sturen elk één gewoon bericht naar Claude; dat telt mee voor je limieten. Om je connectors bij naam te noemen, vraagt hij de Claude-app om zijn lijst van servers (alleen in de desktop-app); hij zet nooit een connector aan of uit.",
   "h9c": "Controleer hem",
   "check": "In de map `MOD_Version` controleert `claude plugin validate .` de plugin zoals Claude Code hem laadt, en voert `claude plugin test .` zijn tests uit in de terminal en in de app.",
   "h9d": "Beperkingen",
@@ -367,7 +375,7 @@
     "Session en Week hebben een Claude-abonnement met gebruikslimieten nodig; met een API-sleutel blijven ze leeg.",
     "De cijfers vernieuwen als een sessie start of antwoordt. Gebruik in Chat telt mee, maar werkt de cijfers niet bij."
   ],
-  "history": "Versie 2.3.0: na het comprimeren leest Claude de notities opnieuw, en een nieuwe sessie wordt alleen nog aangeraden bij een lang gesprek. Versie 2.2.0: de notities worden automatisch bijgewerkt bij geel en rood, twee soorten contextwaarschuwingen, de tokenniveaus standaard aan, en het onderdeel Connectors. Versie 1.7: eerste handleiding van de mod. MIT-licentie, © 2026 Hans Tandt.",
+  "history": "Versie 2.3.0: na het comprimeren leest Claude de notities opnieuw, en een nieuwe sessie wordt alleen nog aangeraden bij een lang gesprek; een melding als er een nieuwe versie is. Versie 2.2.0: de notities worden automatisch bijgewerkt bij geel en rood, twee soorten contextwaarschuwingen, de tokenniveaus standaard aan, en het onderdeel Connectors. Versie 1.7: eerste handleiding van de mod. MIT-licentie, © 2026 Hans Tandt.",
   "h_cs": "5. Sluit en start een sessie veilig",
   "p_cs": "Twee knoppen voeren twee prompts uit die bij de mod horen. Close session controleert alles wat deze sessie deed en bewaart het in CLAUDE.md, MEMORY.md en de sessienotities. Start session leest die bestanden in de volgende sessie, of maakt ze aan in een nieuw project, en gaat verder waar je stopte. Voer je Close session later in dezelfde sessie nog eens uit, dan werkt het de notitie bij die het al schreef, in plaats van een tweede toe te voegen: de open stappen blijven woord voor woord staan, en oudere notities worden nooit ingekort.",
   "fig3": "Figuur 2. Close session in de band: eerst de voortgang, dan het resultaat.",
@@ -533,6 +541,10 @@
         [
           "Typ /meter demo off",
           "Je echte cijfers. In de eerste sessies na de installatie geen hint in de band: die heeft 10 gemeten sessies nodig"
+        ],
+        [
+          "Typ /meter demo update en klik dan op Details",
+          "Een korte melding: versie 99.0.0 is beschikbaar; onderaan het paneel: \"Nieuwe versie 99.0.0 (je hebt 2.3.0)…\". Daarna /meter demo off: de regel is weg"
         ]
       ]
     ],
@@ -581,6 +593,10 @@
         ],
         [
           "Kijk naar Notities opnieuw lezen na het comprimeren",
+          "Aan"
+        ],
+        [
+          "Kijk naar Eén keer per dag kijken of er een nieuwe versie is",
           "Aan"
         ],
         [

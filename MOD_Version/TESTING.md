@@ -45,6 +45,7 @@ The same list, in English, French, Dutch and German, is chapter 9 of the manual 
 | Click **Details** | After the Haiku reader: **Connectors** "4 · unused: 2 · last 10 sessions" with a **Details** button |
 | Click **Details** next to Connectors | Three groups: Connectors, Other servers, Part of the Claude app. Claude Docs "680 … 0 of 10" in the warning colour; a help line under the list |
 | `/meter demo off` | Your real figures. In the first sessions after installing, no hint in the band: it needs 10 measured sessions |
+| `/meter demo update`, then click **Details** | A short message: version 99.0.0 is available; at the bottom of the pane: "New version 99.0.0 (you have 2.3.0)…". After `/meter demo off` the line is gone |
 
 ## 4. The settings
 
@@ -61,6 +62,7 @@ The same list, in English, French, Dutch and German, is chapter 9 of the manual 
 | Look at **Context: yellow from (tokens)** and **Context: red from (tokens)** | 300000 and 500000: on from the start |
 | Look at **Update the notes automatically** | On |
 | Look at **Re-read the notes after compaction** | On |
+| Look at **Check for a new version once a day** | On |
 | Look at **Connectors: hint for unused ones** and **Connectors: unused after (sessions)** | On, and 10 |
 | Switch **Connectors: hint for unused ones** off, then `/meter demo connectors` | No Claude Docs line in the band; the pane still lists it (switch the hint on again, then `/meter demo off`) |
 | Set **Context: yellow from (tokens)** to 50000, then `/meter demo here 40` | `64k tokens: each message re-sends them all, so start a new session at your next task` |

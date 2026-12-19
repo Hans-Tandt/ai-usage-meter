@@ -378,7 +378,7 @@
     },
     {
       "type": "p",
-      "text": "Kurze Meldungen erscheinen bei jeder Warnstufe, wenn ein Limit zurückgesetzt wurde, wenn eine Komprimierung lief und wenn Session Pilot Ihre Notizen selbst aktualisiert. Eine Limitwarnung erscheint einmal, auch wenn mehrere Sitzungen offen sind."
+      "text": "Kurze Meldungen erscheinen bei jeder Warnstufe, wenn ein Limit zurückgesetzt wurde, wenn eine Komprimierung lief, wenn Session Pilot Ihre Notizen selbst aktualisiert und wenn es eine neue Version der Mod gibt. Eine Limitwarnung erscheint einmal, auch wenn mehrere Sitzungen offen sind. Eine neue Version steht auch unten im Bereich, bis Sie sie installiert haben: Laden Sie sie herunter, entpacken Sie sie über Ihren Mod-Ordner, beenden Sie Claude Code und starten Sie es neu. Die Mod lädt oder installiert nie etwas von selbst."
     },
     {
       "type": "callout",
@@ -422,6 +422,10 @@
         [
           "`/meter demo connectors`",
           "Demo-Werte für den Abschnitt Konnektoren und den Hinweis im Band."
+        ],
+        [
+          "`/meter demo update`",
+          "Die Meldung über eine neue Version, auch unten im Bereich."
         ],
         [
           "`/meter demo off`",
@@ -474,6 +478,10 @@
         ],
         [
           "Meldung nach einer Komprimierung",
+          "An"
+        ],
+        [
+          "Einmal am Tag nach einer neuen Version suchen",
           "An"
         ],
         [
@@ -728,6 +736,10 @@
         [
           "Tippen Sie /meter demo off",
           "Ihre echten Werte. In den ersten Sitzungen nach der Installation kein Hinweis im Band: er braucht 10 gemessene Sitzungen"
+        ],
+        [
+          "Tippen Sie /meter demo update, dann klicken Sie auf Details",
+          "Eine kurze Meldung: Version 99.0.0 ist verfügbar; unten im Bereich: „Neue Version 99.0.0 (Sie haben 2.3.0)…“. Danach /meter demo off: Die Zeile ist weg"
         ]
       ]
     },
@@ -788,6 +800,10 @@
         ],
         [
           "Sehen Sie sich Notizen nach einer Komprimierung erneut lesen an",
+          "An"
+        ],
+        [
+          "Sehen Sie sich Einmal am Tag nach einer neuen Version suchen an",
           "An"
         ],
         [
@@ -1126,7 +1142,7 @@
     },
     {
       "type": "p",
-      "text": "Sie liest keine Anmeldung und keine Passwörter und baut keine Netzwerkverbindungen auf. Die Schaltfläche Write session notes und Close session, wenn es von selbst startet, schicken je eine gewöhnliche Nachricht an Claude in Ihrer Sitzung; sie zählt wie jede Nachricht zu Ihren Limits. Um Ihre Konnektoren beim Namen zu nennen, fragt sie die Claude-App nach ihrer Liste der Server (nur in der Desktop-App); sie schaltet nie einen Konnektor ein oder aus."
+      "text": "Sie liest keine Anmeldung und keine Passwörter und sendet keine Ihrer Daten. Ihre einzige Netzwerkverbindung: Einmal am Tag liest sie die neueste Versionsnummer von hanstandt.be, um Ihnen eine neue Version zu melden. Wie jede Website sieht hanstandt.be dabei Ihre IP-Adresse. Abschalten: Einmal am Tag nach einer neuen Version suchen (Kapitel 7). Die Schaltfläche Write session notes und Close session, wenn es von selbst startet, schicken je eine gewöhnliche Nachricht an Claude in Ihrer Sitzung; sie zählt wie jede Nachricht zu Ihren Limits. Um Ihre Konnektoren beim Namen zu nennen, fragt sie die Claude-App nach ihrer Liste der Server (nur in der Desktop-App); sie schaltet nie einen Konnektor ein oder aus."
     },
     {
       "type": "h2",
@@ -1150,7 +1166,7 @@
     },
     {
       "type": "p",
-      "text": "Version 2.3.0: Nach einer Komprimierung liest Claude die Notizen erneut, und eine neue Sitzung wird nur noch bei einem langen Gespräch empfohlen. Version 2.2.0: Die Notizen werden bei Gelb und Rot automatisch aktualisiert, zwei Arten von Kontextwarnungen, die Tokenstufen standardmäßig an, und der Abschnitt Konnektoren. Version 1.7: erstes Handbuch der Mod. MIT-Lizenz, © 2026 Hans Tandt."
+      "text": "Version 2.3.0: Nach einer Komprimierung liest Claude die Notizen erneut, und eine neue Sitzung wird nur noch bei einem langen Gespräch empfohlen; eine Meldung bei einer neuen Version. Version 2.2.0: Die Notizen werden bei Gelb und Rot automatisch aktualisiert, zwei Arten von Kontextwarnungen, die Tokenstufen standardmäßig an, und der Abschnitt Konnektoren. Version 1.7: erstes Handbuch der Mod. MIT-Lizenz, © 2026 Hans Tandt."
     }
   ]
 }

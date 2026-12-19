@@ -19,6 +19,7 @@ The manual (20–22 pages) is in [`docs/out`](docs/out), as PDF and Word: [Engli
 - **Carry on after compaction**: when Claude Code has compacted the conversation, Session Pilot asks Claude to read CLAUDE.md, MEMORY.md and the latest session note again before it goes on. No extra message; only in a folder that has one of those files.
 - **A new session only when it saves tokens**: from 300,000 tokens every message re-sends a long conversation, and only then the mod advises a new session for your next task. The warning row sits one line below the gauges, so its buttons never overlap them.
 - **Notes written for you** (on by default): when a reply ends at yellow, Close session starts by itself after a minute without a new message, and once more at red, so `CLAUDE.md`, `MEMORY.md` and the session notes are up to date before compaction. Only in a folder that already has one of those files.
+- **A message when there is a new version**: once a day Session Pilot reads the newest version number from hanstandt.be. When yours is older, a short message says so, and a line at the bottom of the pane stays until you have updated. It never downloads or installs anything by itself. To update: download the zip from [hanstandt.be](https://hanstandt.be/projects/ai-usage-meter/), unzip it over your mod folder, then quit and restart Claude Code.
 - **The details pane** (`/meter`): both limits with reset time and pace, this session's context in tokens, a chart of what the last turns added, compactions and cost, the other live sessions on this PC, and the **Close session**, **Start session**, **Write session notes**, **Compact** and **Hide the band** buttons.
 - **Close session and Start session**: one click runs a full end-of-session or start-of-session routine (see below).
 - **The Haiku reader** (off by default): when Opus reads a lot in one turn, it gives further searching and reading to a reader on Haiku, which sends back only files, line numbers and the exact lines; Opus still reads those lines itself before it changes anything. The `/meter` pane has its On/Off switch and a token counter per model (this session and this week); mode and limit are under **Settings** in the pane.
@@ -49,6 +50,7 @@ On the desktop the bars are drawn as rounded bars; in the terminal as lines. In 
 | `/meter demo here 85` | Put this session at 85 % of compaction, to see the warnings |
 | `/meter demo context 85 A` | A demo second session called `demo-A` |
 | `/meter demo connectors` | Demo figures for the Connectors section and its hint in the band |
+| `/meter demo update` | The message about a new version |
 | `/meter demo off` | Back to your real figures |
 
 ## Settings
@@ -62,6 +64,7 @@ Open the `/meter` pane (click **Details** in the band) and click **Settings** at
 | Context: yellow and red from a number of tokens | 300000 and 500000 (0 switches a level off) |
 | Update the notes automatically | on |
 | Re-read the notes after compaction | on |
+| Check for a new version once a day | on |
 | Connectors: hint for unused ones, unused after (sessions) | on, 10 |
 | Cache clock, and the cache lifetime | on, 60 minutes (set 5 with an API key) |
 | Search helpers (Explore) on Haiku | off |
@@ -127,7 +130,7 @@ It runs beside the strip's own add-on (`usage-meter`): the mod is called `ai-usa
 
 ## How it works
 
-It hooks Claude Code's session events: the figures Claude Code reports after each reply (`session.measure`), the end of each turn, compaction, and the start and end of the session. It writes the 5-hour and weekly figures to `%USERPROFILE%\.claude\usage-meter.json` and the session's context fill to `%USERPROFILE%\.claude\usage-meter-context\<session>.json`, the same files the strip reads, and reads the other sessions' files every 30 seconds. It reads no login and makes no network calls; in the desktop app it asks the Claude app for its list of servers, only to name your connectors. Every write is wrapped, so it can never break a Claude session.
+It hooks Claude Code's session events: the figures Claude Code reports after each reply (`session.measure`), the end of each turn, compaction, and the start and end of the session. It writes the 5-hour and weekly figures to `%USERPROFILE%\.claude\usage-meter.json` and the session's context fill to `%USERPROFILE%\.claude\usage-meter-context\<session>.json`, the same files the strip reads, and reads the other sessions' files every 30 seconds. It reads no login and sends none of your data anywhere; its only network call reads the newest version number from hanstandt.be, once a day (like any website, hanstandt.be then sees your IP address; switch it off under **Settings**). In the desktop app it asks the Claude app for its list of servers, only to name your connectors. Every write is wrapped, so it can never break a Claude session.
 
 | Path | What it is |
 | --- | --- |
@@ -135,10 +138,11 @@ It hooks Claude Code's session events: the figures Claude Code reports after eac
 | `hooks/register.tsx` | The hooks: figures, files, toasts, warnings, commands |
 | `hooks/draw.tsx` | The band above the prompt and the `/meter` pane |
 | `hooks/connectors.ts` | The Connectors view: tokens and calls per server, added up over the last sessions |
+| `hooks/update.ts` | The new-version check: the address, and comparing the numbers |
 | `types/index.d.ts` | The data types and the mod's state |
 | `hooks/routine.ts` | Close session / Start session: the prompt text, the mod's added lines, reading the status line and hand-over |
 | `prompts/` | The two prompts the buttons send (copies of Hans's originals) |
-| `tests/meter.test.tsx` | Tests on the terminal and desktop surfaces |
+| `tests/` | Tests on the terminal and desktop surfaces |
 
 Check it with `claude plugin validate .` and `claude plugin test .` in this folder.
 

@@ -127,7 +127,7 @@
       "das Band auszublenden. `/meter band on` zeigt es wieder."
     ]
   ],
-  "p5": "Kurze Meldungen erscheinen bei jeder Warnstufe, wenn ein Limit zurückgesetzt wurde, wenn eine Komprimierung lief und wenn Session Pilot Ihre Notizen selbst aktualisiert. Eine Limitwarnung erscheint einmal, auch wenn mehrere Sitzungen offen sind.",
+  "p5": "Kurze Meldungen erscheinen bei jeder Warnstufe, wenn ein Limit zurückgesetzt wurde, wenn eine Komprimierung lief, wenn Session Pilot Ihre Notizen selbst aktualisiert und wenn es eine neue Version der Mod gibt. Eine Limitwarnung erscheint einmal, auch wenn mehrere Sitzungen offen sind. Eine neue Version steht auch unten im Bereich, bis Sie sie installiert haben: Laden Sie sie herunter, entpacken Sie sie über Ihren Mod-Ordner, beenden Sie Claude Code und starten Sie es neu. Die Mod lädt oder installiert nie etwas von selbst.",
   "reader_t": "Der Haiku-Leser (standardmäßig aus)",
   "reader": "Den Großteil seiner Arbeit verbringt Claude mit dem Lesen von Dateien, und Lesen mit Opus, dem teuren Modell, summiert sich schnell. Mit eingeschaltetem Leser (On im Bereich) achtet die Mod darauf, wie viel Opus für eine Antwort liest. Über einer Grenze (2.000 Tokens, ein paar Seiten) schlägt sie Opus vor, den Rest des Suchens und Lesens einem Leser auf dem günstigeren Haiku zu überlassen. Der Leser schickt nur zurück, wo die Antwort steht: die Datei, die Zeilennummern und genau diese Zeilen. Opus liest diese Zeilen selbst und liest eine Datei immer selbst, bevor es sie ändert. Der Bereich zeigt, welchen Teil der Arbeit dieser Sitzung Haiku erledigt hat („Haiku 19 %“) und wie oft der Leser lief; Details zeigt die Tokens pro Modell, für diese Sitzung und diese Woche.",
   "h5b": "Die Warnungen mit Demowerten sehen",
@@ -147,6 +147,10 @@
     [
       "`/meter demo connectors`",
       "Demo-Werte für den Abschnitt Konnektoren und den Hinweis im Band."
+    ],
+    [
+      "`/meter demo update`",
+      "Die Meldung über eine neue Version, auch unten im Bereich."
     ],
     [
       "`/meter demo off`",
@@ -183,6 +187,10 @@
     ],
     [
       "Meldung nach einer Komprimierung",
+      "An"
+    ],
+    [
+      "Einmal am Tag nach einer neuen Version suchen",
       "An"
     ],
     [
@@ -358,7 +366,7 @@
       "Ob das Band ausgeblendet ist und welche Limitwarnungen schon angezeigt wurden"
     ]
   ],
-  "privacy": "Sie liest keine Anmeldung und keine Passwörter und baut keine Netzwerkverbindungen auf. Die Schaltfläche Write session notes und Close session, wenn es von selbst startet, schicken je eine gewöhnliche Nachricht an Claude in Ihrer Sitzung; sie zählt wie jede Nachricht zu Ihren Limits. Um Ihre Konnektoren beim Namen zu nennen, fragt sie die Claude-App nach ihrer Liste der Server (nur in der Desktop-App); sie schaltet nie einen Konnektor ein oder aus.",
+  "privacy": "Sie liest keine Anmeldung und keine Passwörter und sendet keine Ihrer Daten. Ihre einzige Netzwerkverbindung: Einmal am Tag liest sie die neueste Versionsnummer von hanstandt.be, um Ihnen eine neue Version zu melden. Wie jede Website sieht hanstandt.be dabei Ihre IP-Adresse. Abschalten: Einmal am Tag nach einer neuen Version suchen (Kapitel 7). Die Schaltfläche Write session notes und Close session, wenn es von selbst startet, schicken je eine gewöhnliche Nachricht an Claude in Ihrer Sitzung; sie zählt wie jede Nachricht zu Ihren Limits. Um Ihre Konnektoren beim Namen zu nennen, fragt sie die Claude-App nach ihrer Liste der Server (nur in der Desktop-App); sie schaltet nie einen Konnektor ein oder aus.",
   "h9c": "Prüfen",
   "check": "Im Ordner `MOD_Version` prüft `claude plugin validate .` das Plugin so, wie Claude Code es lädt, und `claude plugin test .` führt seine Tests im Terminal und in der App aus.",
   "h9d": "Grenzen",
@@ -367,7 +375,7 @@
     "Session und Week brauchen ein Claude-Abo mit Nutzungslimits; mit einem API-Schlüssel bleiben sie leer.",
     "Die Werte werden aktualisiert, wenn eine Sitzung startet oder antwortet. Nutzung im Chat zählt zu den Limits, aktualisiert sie aber nicht."
   ],
-  "history": "Version 2.3.0: Nach einer Komprimierung liest Claude die Notizen erneut, und eine neue Sitzung wird nur noch bei einem langen Gespräch empfohlen. Version 2.2.0: Die Notizen werden bei Gelb und Rot automatisch aktualisiert, zwei Arten von Kontextwarnungen, die Tokenstufen standardmäßig an, und der Abschnitt Konnektoren. Version 1.7: erstes Handbuch der Mod. MIT-Lizenz, © 2026 Hans Tandt.",
+  "history": "Version 2.3.0: Nach einer Komprimierung liest Claude die Notizen erneut, und eine neue Sitzung wird nur noch bei einem langen Gespräch empfohlen; eine Meldung bei einer neuen Version. Version 2.2.0: Die Notizen werden bei Gelb und Rot automatisch aktualisiert, zwei Arten von Kontextwarnungen, die Tokenstufen standardmäßig an, und der Abschnitt Konnektoren. Version 1.7: erstes Handbuch der Mod. MIT-Lizenz, © 2026 Hans Tandt.",
   "h_cs": "5. Sitzungen sicher schließen und starten",
   "p_cs": "Zwei Schaltflächen führen zwei Prompts aus, die mit der Mod kommen. Close session prüft alles, was diese Sitzung getan hat, und speichert es in CLAUDE.md, MEMORY.md und den Sitzungsnotizen. Start session liest diese Dateien in der nächsten Sitzung oder legt sie in einem neuen Projekt an und macht dort weiter, wo Sie aufgehört haben. Führen Sie Close session später in derselben Sitzung noch einmal aus, aktualisiert es die bereits geschriebene Notiz, statt eine zweite hinzuzufügen: Die offenen Schritte bleiben Wort für Wort erhalten, ältere Notizen werden nie gekürzt.",
   "fig3": "Abbildung 2. Close session im Band: erst der Fortschritt, dann das Ergebnis.",
@@ -533,6 +541,10 @@
         [
           "Tippen Sie /meter demo off",
           "Ihre echten Werte. In den ersten Sitzungen nach der Installation kein Hinweis im Band: er braucht 10 gemessene Sitzungen"
+        ],
+        [
+          "Tippen Sie /meter demo update, dann klicken Sie auf Details",
+          "Eine kurze Meldung: Version 99.0.0 ist verfügbar; unten im Bereich: „Neue Version 99.0.0 (Sie haben 2.3.0)…“. Danach /meter demo off: Die Zeile ist weg"
         ]
       ]
     ],
@@ -581,6 +593,10 @@
         ],
         [
           "Sehen Sie sich Notizen nach einer Komprimierung erneut lesen an",
+          "An"
+        ],
+        [
+          "Sehen Sie sich Einmal am Tag nach einer neuen Version suchen an",
           "An"
         ],
         [

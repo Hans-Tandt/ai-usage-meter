@@ -68,6 +68,12 @@
       "description": "A short message reminding you to check paths, rules and decisions after compaction.",
       "default": true
     },
+    "checkUpdates": {
+      "type": "boolean",
+      "title": "Check for a new version once a day",
+      "description": "Once a day, Session Pilot reads the newest version number from hanstandt.be and tells you when yours is older. It sends nothing about you or your sessions, and never downloads or installs anything by itself.",
+      "default": true
+    },
     "autoNotes": {
       "type": "boolean",
       "title": "Update the notes automatically",

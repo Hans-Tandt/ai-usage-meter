@@ -3,7 +3,7 @@ import type { EngineInterface, PluginOptions, Register, Timer } from 'claude-cod
 
 import type { ConnectorList, ContextInfo, MeterSettings, OtherSession, Routine, SettingRow, Window } from '../types'
 import { DEMO_ROWS, LIST_KEY, LIST_TRIES, fetchConnectorList, mcpTokensOf, serverOf, sessionsSetting, summarize } from './connectors'
-import { DEFAULTS, band, contextLevel, contextMessage, isLong, limitLevel, pane, tokenLevel } from './draw'
+import { DEFAULTS, VERSION, band, contextLevel, contextMessage, isLong, limitLevel, pane, tokenLevel } from './draw'
 import type { Actions, Kit, View } from './draw'
 import { ROBOT_MS, effortLevel, robotKey, robotModel, type RobotLook, type RobotModel, type RobotState } from './robot'
 import {
@@ -21,6 +21,7 @@ import {
 } from './routine'
 import type { RoutineTask } from './routine'
 import { LANG_NAMES, toLang, tr } from './i18n'
+import { UPDATE_EVERY, UPDATE_KEY, UPDATE_PAGE, UPDATE_URL, isNewer, versionIn, type UpdateMemo } from './update'
 import { baseName, htmlMode, htmlPathFor, htmlPrompt, htmlWorth, isAccept, isMarkdownCandidate, offerText } from './html'
 import {
   NO_TOKENS,
@@ -87,6 +88,7 @@ const mcpMeasured = atom({ plugin: 'ai-usage-meter', key: 'mcpMeasured' } as con
 const connectorRows = atom({ plugin: 'ai-usage-meter', key: 'connectorRows' } as const, [])
 const connectorsOpen = atom({ plugin: 'ai-usage-meter', key: 'connectorsOpen' } as const, false)
 const connectorDemo = atom({ plugin: 'ai-usage-meter', key: 'connectorDemo' } as const, false)
+const updateTo = atom({ plugin: 'ai-usage-meter', key: 'updateTo' } as const, null)
 const connectorAsks = atom({ plugin: 'ai-usage-meter', key: 'connectorAsks' } as const, 0)
 const notesDone = atom({ plugin: 'ai-usage-meter', key: 'notesDone' } as const, false)
 const notesAtRed = atom({ plugin: 'ai-usage-meter', key: 'notesAtRed' } as const, false)
@@ -848,6 +850,43 @@ async function scan($: EngineInterface) {
   } catch {}
 }
 
+// ---------- a new version ----------
+
+let updateDemo = false // /meter demo update: the demo line stays until /meter demo off
+
+async function sayUpdate($: EngineInterface, version: string) {
+  $.ui.toast(`Session Pilot: ${(await L($)).updateToast(version, VERSION, UPDATE_PAGE)}`, { timeoutMs: 15000 })
+}
+
+// Asks at most once a day, all sessions together: the time goes into the store before the request. The message comes
+// with that request, so at most once a day; the line in the pane stays until the mod is updated.
+async function checkUpdate($: EngineInterface, options: PluginOptions) {
+  if (updateDemo) return
+  try {
+    const off = options.checkUpdates === false || !!(await $.env.get('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC'))
+    let memo = (await $.store.get(UPDATE_KEY)) as UpdateMemo | undefined
+    const at = await $.clock.now()
+    let asked = false
+    if (!off && (!memo || at < memo.askedAt || at - memo.askedAt >= UPDATE_EVERY)) {
+      memo = { ...memo, askedAt: at }
+      await $.store.set(UPDATE_KEY, memo)
+      try {
+        const r = await $.http.fetch(UPDATE_URL)
+        const latest = r.ok ? versionIn(r.text) : undefined
+        if (latest) {
+          asked = true
+          memo = { askedAt: at, latest }
+          await $.store.set(UPDATE_KEY, memo)
+        }
+      } catch {} // no internet: no message, try again tomorrow
+    }
+    if (updateDemo) return // the demo started while the site was answering
+    const found = !off && memo?.latest && isNewer(memo.latest, VERSION) ? memo.latest : null
+    if ((await read($, updateTo)) !== found) await update($, updateTo, () => found)
+    if (asked && found) await sayUpdate($, found)
+  } catch {}
+}
+
 // ---------- toasts ----------
 
 // One toast per window, level and reset period, for all sessions together: the first session to see it says it.
@@ -938,6 +977,7 @@ async function view($: EngineInterface): Promise<View> {
       week: await read($, weekTokens),
       helpersMoved: await read($, helpersMoved),
     },
+    updateTo: await read($, updateTo),
     config: { open: await read($, settingsOpen), rows: await read($, configRows) },
     html: { offer: await read($, htmlOffer).then(o => (o ? { name: o.name, update: o.update } : null)) },
     connectors: {
@@ -1010,6 +1050,11 @@ async function demo($: EngineInterface, args: string[]): Promise<{ text: string 
       await update($, connectorDemo, () => false)
       await update($, connectorRows, () => []) // the scan below fills in the real figures
     }
+    if (updateDemo) {
+      updateDemo = false
+      await update($, updateTo, () => null)
+      await checkUpdate($, engineOptions)
+    }
     await recordContext($)
     await scan($)
     return { text: (await L($)).demoOff }
@@ -1018,6 +1063,12 @@ async function demo($: EngineInterface, args: string[]): Promise<{ text: string 
     await update($, connectorDemo, () => true)
     await update($, connectorRows, () => DEMO_ROWS)
     return { text: (await L($)).demoConnectors }
+  }
+  if (args[0] === 'update') {
+    updateDemo = true
+    await update($, updateTo, () => '99.0.0')
+    await sayUpdate($, '99.0.0')
+    return { text: (await L($)).demoUpdate }
   }
   if (args[0] === 'here') {
     const pct = Math.max(0, Math.min(150, Number(args[1])))
@@ -1052,7 +1103,7 @@ async function demo($: EngineInterface, args: string[]): Promise<{ text: string 
     return { text: (await L($)).demoContext(name, pct) }
   }
   const pct = Math.max(0, Math.min(100, Number(args[0])))
-  if (Number.isNaN(pct)) return { text: 'Usage: /meter demo <0-100>, /meter demo here <percent>, /meter demo context <percent> [name], /meter demo connectors, or /meter demo off' }
+  if (Number.isNaN(pct)) return { text: 'Usage: /meter demo <0-100>, /meter demo here <percent>, /meter demo context <percent> [name], /meter demo connectors, /meter demo update, or /meter demo off' }
   const resetsAt = new Date(at + 2 * 3600000).toISOString()
   await ingest($, [
     { kind: 'five_hour', percentUsed: pct, resetsAt },
@@ -1115,12 +1166,14 @@ export const register: Register = (on, engine) => {
     await seeModel($, await $.session.model().catch(() => undefined), undefined)
     await startRobot($, options, true)
     await startReader($, options)
+    if (e.isInteractive) void checkUpdate($, options) // not waited for: a slow site must not hold up the start
     // Countdowns, "updated … ago", other sessions and the strip's settings move on their own.
     $.clock.every(30000, () => {
       void loadSettings($, options)
         .then(() => scan($))
         .then(() => syncBlink($))
         .then(() => startRobot($, options))
+        .then(() => (e.isInteractive ? checkUpdate($, options) : undefined))
     })
     return result
   })
