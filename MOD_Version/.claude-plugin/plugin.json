@@ -1,6 +1,6 @@
 {
   "name": "ai-usage-meter",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Session Pilot (formerly the AI Usage Meter mod): your 5-hour, weekly and context figures in a band above the prompt and a /meter pane, with session-notes warnings; works with or without the AI Usage Meter strip (unofficial; not affiliated with Anthropic)",
   "author": {
     "name": "Hans Tandt"
@@ -72,6 +72,12 @@
       "type": "boolean",
       "title": "Update the notes automatically",
       "description": "When a reply ends at the yellow context level (and once more at red), Session Pilot starts Close session by itself after a minute without a new message, so CLAUDE.md, MEMORY.md and the session notes are up to date before compaction. Only in a folder that already has CLAUDE.md, MEMORY.md or Session_Notes.md.",
+      "default": true
+    },
+    "rereadNotes": {
+      "type": "boolean",
+      "title": "Re-read the notes after compaction",
+      "description": "After compaction, Claude is asked to read CLAUDE.md, MEMORY.md and the latest session note again before it goes on, so you can carry on in the same session. Only in a folder that has one of those files.",
       "default": true
     },
     "blink": {

@@ -29,7 +29,7 @@ The same list, in English, French, Dutch and German, is chapter 9 of the manual 
 | Do this | You should see |
 |---|---|
 | `/meter demo here 85` | Compress orange; "update your session notes, then you can carry on here" with **Write session notes** |
-| `/meter demo here 93` | Compress red; "update your notes and start a new session" blinks; **Close session** and **Compact** |
+| `/meter demo here 93` | Compress red; "update your session notes now, then you can carry on here" blinks; **Close session** and **Compact** |
 | `/meter demo 96` | Session red, Week 48 %; a short message about the 5-hour limit |
 | `/meter demo context 92 A` | "other: demo-A 92%" in the band |
 | `/meter demo off` | Your real figures again |
@@ -60,6 +60,7 @@ The same list, in English, French, Dutch and German, is chapter 9 of the manual 
 | Click **Details** next to it | Tokens per model, this session and this week |
 | Look at **Context: yellow from (tokens)** and **Context: red from (tokens)** | 300000 and 500000: on from the start |
 | Look at **Update the notes automatically** | On |
+| Look at **Re-read the notes after compaction** | On |
 | Look at **Connectors: hint for unused ones** and **Connectors: unused after (sessions)** | On, and 10 |
 | Switch **Connectors: hint for unused ones** off, then `/meter demo connectors` | No Claude Docs line in the band; the pane still lists it (switch the hint on again, then `/meter demo off`) |
 | Set **Context: yellow from (tokens)** to 50000, then `/meter demo here 40` | `64k tokens: each message re-sends them all, so start a new session at your next task` |
@@ -75,11 +76,12 @@ The same list, in English, French, Dutch and German, is chapter 9 of the manual 
 | Do this | You should see |
 |---|---|
 | Ask Claude a small task, for example: create `hello.txt` | Claude does it |
-| Click **Close session** (pane, or band at red) | "Closing session… step 1 of 6" up to 6, then "✓ Your notes are up to date. Carry on here, or start a new session for the next task" |
+| Click **Close session** (pane, or band at red) | "Closing session… step 1 of 6" up to 6, then "✓ Your notes are up to date. You can carry on here" |
 | Look in the test folder | `CLAUDE.md`, `MEMORY.md` and the session notes, filled in |
-| Type `/meter demo here 85`, then send a message | No yellow warning: the notes are up to date. `/meter demo here 93` still shows red; click **Close session** there: it ends with "✓ Your notes are up to date. Start a new session now"; then `/meter demo off` |
+| Type `/meter demo here 85`, then send a message | No yellow warning: the notes are up to date. `/meter demo here 93` still shows red; click **Close session** there: it ends with "✓ Your notes are up to date. You can carry on here"; then `/meter demo off` |
 | Open a **new** session in the test folder (it has `CLAUDE.md` now). Type `/meter demo here 85`, send a small task, then wait a minute without typing | "85% to compaction: updating your notes automatically (Close session)", then the Closing session steps and "✓ Your notes are up to date…" |
 | Type `/meter demo here 93`, send a small task, wait a minute | Close session runs once more by itself; after that not again at red. Then `/meter demo off` |
+| In the same test folder, type `/compact`, then send a message | A message says that compaction ran and Claude reads the notes again; Claude first reads CLAUDE.md, MEMORY.md and the latest session note, then answers |
 | Repeat the 85 % step, but type a new message within the minute | Close session waits: it starts a minute after Claude's next reply |
 | Same in a folder without `CLAUDE.md`, `MEMORY.md` or `Session_Notes.md` | Nothing starts by itself; the **Write session notes** button stays |
 | In the same session, do one more small task, then click **Close session** again | Still one note for this session, updated; its open steps kept word for word |

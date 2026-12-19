@@ -29,7 +29,7 @@ for (const lang of LANGS) {
     nextTurn: L.nextTurn,
     cache: L.cacheNote(dur(L, 42)),
     yellow: `${L.toCompaction(84)}${L.colon}${L.finishTask}`,
-    red: `${L.toCompaction(93)}${L.colon}${L.startNew}`,
+    red: `${L.toCompaction(93)}${L.colon}${L.notesNow}`,
     stepLine: L.step(L.closing, 3, 6, 50, NOTE[lang]),
     safe: L.safeToEnd,
     sessionTitle: L.sessionTitle,
@@ -60,7 +60,7 @@ for (const lang of LANGS) {
     // what the manual quotes
     m: {
       finishTask: L.finishTask,
-      startNew: L.startNew,
+      notesNow: L.notesNow,
       // a large conversation (the token levels, 2.2.0): its own advice, and the pane's help line under it
       tokens312: `${L.tokensWhat('312k')}${L.colon}${L.tokYellow}`,
       tokens64: `${L.tokensWhat('64k')}${L.colon}${L.tokYellow}`,

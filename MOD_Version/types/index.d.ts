@@ -145,6 +145,7 @@ declare module 'claude-code' {
       connectorsOpen: boolean // the pane's Connectors details are open
       connectorDemo: boolean // /meter demo connectors: the demo rows stay until /meter demo off
       notesDone: boolean // Close session said YES: no yellow warning until red (cleared when the context drops)
+      notesAtRed: boolean // and it did so at red: no compaction warning any more (cleared with notesDone)
       autoLevel: number // the % level (1 yellow, 2 red) the notes were last written at; the automatic notes wait for a higher one
     }
   }

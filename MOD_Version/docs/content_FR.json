@@ -2,8 +2,8 @@
   "meta": {
     "title": "Session Pilot",
     "subtitle": "Vos sessions, limites et tokens, dans Claude Code",
-    "version": "Version 2.2.0",
-    "date": "17 décembre 2026",
+    "version": "Version 2.3.0",
+    "date": "19 décembre 2026",
     "project": "Session Pilot",
     "tocTitle": "Table des matières",
     "author": "Hans Tandt"
@@ -220,7 +220,7 @@
       "items": [
         "En jaune (80 %), une deuxième ligne apparaît : mettez à jour vos notes de session, puis vous pouvez continuer ici.",
         "Cliquez sur Write session notes. Claude note ce qui a été fait, les décisions, ce qui reste ouvert et les prochaines étapes. Ensuite, continuez dans cette session.",
-        "En rouge (90 %), la ligne dit mettez à jour vos notes et démarrez une nouvelle session. Cliquez sur Close session, puis ouvrez une nouvelle session et faites-lui lire les notes (chapitre 5). Elle clignote jusqu'à ce que le contexte redescende."
+        "En rouge (90 %), la ligne dit mettez à jour vos notes de session maintenant, puis vous pouvez continuer ici. Cliquez sur Close session (chapitre 5), puis continuez dans cette session. La ligne clignote jusqu'à ce que vos notes soient à jour."
       ]
     },
     {
@@ -230,8 +230,8 @@
     {
       "type": "callout",
       "variant": "tip",
-      "title": "Une nouvelle session vaut mieux que Compact",
-      "text": "En rouge, le bandeau propose aussi Compact. La compaction ne garde qu'un résumé de l'ancienne conversation, pas les détails. Quand c'est possible, écrivez les notes et ouvrez plutôt une nouvelle session."
+      "title": "Après une compaction, vous pouvez continuer",
+      "text": "La compaction ne touche jamais à vos fichiers, mais elle ne garde qu'un résumé de l'ancienne conversation. Après chaque compaction, Session Pilot demande donc à Claude de relire CLAUDE.md, MEMORY.md et la dernière note de session avant de continuer. Cela coûte quelques tokens et aucun message de plus. Cela marche dans un dossier qui a un de ces fichiers ; pour le désactiver : Relire les notes après une compaction dans les Settings (chapitre 7). Une nouvelle session ne vaut la peine que si la conversation devient longue : chaque message coûte alors plus cher, et Session Pilot vous le dit."
     },
     {
       "type": "callout",
@@ -285,7 +285,7 @@
       "path": "figures/band-routine_fr.png",
       "width": 560,
       "caption": "Figure 2. Close session dans le bandeau : d'abord la progression, puis le résultat.",
-      "alt": "Deux bandeaux : une ligne orange « Fermeture de la session… étape 3 sur 6 · 50 % » avec une jauge, et une ligne verte « ✓ Vos notes sont à jour. Continuez ici, ou démarrez une nouvelle session pour la prochaine tâche »."
+      "alt": "Deux bandeaux : une ligne orange « Fermeture de la session… étape 3 sur 6 · 50 % » avec une jauge, et une ligne verte « ✓ Vos notes sont à jour. Vous pouvez continuer ici »."
     },
     {
       "type": "table",
@@ -303,12 +303,12 @@
           "Attendez : Claude fait la vérification."
         ],
         [
-          "✓ Vos notes sont à jour. Continuez ici, ou démarrez une nouvelle session pour la prochaine tâche",
-          "Tout est enregistré. Continuez dans cette session, ou démarrez-en une nouvelle pour votre prochaine tâche."
+          "✓ Vos notes sont à jour. Vous pouvez continuer ici",
+          "Tout est enregistré. Continuez dans cette session."
         ],
         [
-          "✓ Vos notes sont à jour. Démarrez maintenant une nouvelle session",
-          "Au rouge aussi tout est enregistré, mais la compaction est proche : démarrez une nouvelle session pour votre prochaine tâche."
+          "✓ Vos notes sont à jour. Vous pouvez continuer ici ; pour votre prochaine tâche, une nouvelle session consomme moins de tokens",
+          "La conversation est longue (300 000 tokens ou plus) : chaque message coûte plus cher. Finissez ce que vous faites, et commencez votre prochaine tâche dans une nouvelle session."
         ],
         [
           "✓ Tout est prêt pour démarrer cette session",
@@ -481,6 +481,10 @@
           "Activé"
         ],
         [
+          "Relire les notes après une compaction",
+          "Activé"
+        ],
+        [
           "Clignoter au rouge",
           "Activé"
         ],
@@ -604,7 +608,7 @@
         ],
         [
           "`claude plugin list`",
-          "ai-usage-meter@ai-usage-meter, version 2.2.0, enabled. « userConfig options not yet set » est normal : chaque réglage a une valeur par défaut."
+          "ai-usage-meter@ai-usage-meter, version 2.3.0, enabled. « userConfig options not yet set » est normal : chaque réglage a une valeur par défaut."
         ]
       ]
     },
@@ -670,7 +674,7 @@
         ],
         [
           "`/meter demo here 93`",
-          "Compress rouge ; « mettez à jour vos notes et démarrez une nouvelle session » clignote ; Close session et Compact"
+          "Compress rouge ; « mettez à jour vos notes de session maintenant, puis vous pouvez continuer ici » clignote ; Close session et Compact"
         ],
         [
           "`/meter demo 96`",
@@ -783,6 +787,10 @@
           "Activé"
         ],
         [
+          "Regardez Relire les notes après une compaction",
+          "Activé"
+        ],
+        [
           "Regardez Connecteurs : signaler les inutilisés et Connecteurs : inutilisé après (sessions)",
           "Activé, et 10"
         ],
@@ -837,7 +845,7 @@
         ],
         [
           "Cliquez sur Close session (panneau, ou bandeau au rouge)",
-          "« Fermeture de la session… étape 1 sur 6 » jusqu'à 6, puis « ✓ Vos notes sont à jour. Continuez ici, ou démarrez une nouvelle session pour la prochaine tâche »"
+          "« Fermeture de la session… étape 1 sur 6 » jusqu'à 6, puis « ✓ Vos notes sont à jour. Vous pouvez continuer ici »"
         ],
         [
           "Regardez dans le dossier de test",
@@ -845,7 +853,7 @@
         ],
         [
           "Tapez `/meter demo here 85`, puis envoyez un message",
-          "Pas d'alerte jaune : les notes sont à jour. `/meter demo here 93` montre toujours le rouge ; cliquez alors sur Close session : il se termine par « ✓ Vos notes sont à jour. Démarrez maintenant une nouvelle session » ; puis `/meter demo off`"
+          "Pas d'alerte jaune : les notes sont à jour. `/meter demo here 93` montre toujours le rouge ; cliquez alors sur Close session : il se termine par « ✓ Vos notes sont à jour. Vous pouvez continuer ici » ; puis `/meter demo off`"
         ],
         [
           "Ouvrez une nouvelle session dans le dossier de test (il a maintenant CLAUDE.md). Tapez `/meter demo here 85`, donnez une petite tâche, puis attendez une minute sans taper",
@@ -854,6 +862,10 @@
         [
           "Tapez `/meter demo here 93`, donnez une petite tâche, attendez une minute",
           "Close session se lance encore une fois tout seul ; ensuite plus au rouge. Puis `/meter demo off`"
+        ],
+        [
+          "Dans le même dossier de test, tapez `/compact`, puis envoyez un message",
+          "Un message dit qu'une compaction a eu lieu et que Claude relit les notes ; Claude lit d'abord CLAUDE.md, MEMORY.md et la dernière note de session, puis répond"
         ],
         [
           "Refaites l'étape à 85 %, mais tapez un nouveau message dans la minute",
@@ -1138,7 +1150,7 @@
     },
     {
       "type": "p",
-      "text": "Version 2.2.0 : les notes se mettent à jour automatiquement au jaune et au rouge, deux sortes d'alertes de contexte, les seuils en tokens activés par défaut, et la section Connecteurs. Version 1.7 : premier manuel du mod. Licence MIT, © 2026 Hans Tandt."
+      "text": "Version 2.3.0 : après une compaction, Claude relit les notes, et une nouvelle session n'est plus conseillée que pour une longue conversation. Version 1.7 : premier manuel du mod. Licence MIT, © 2026 Hans Tandt."
     }
   ]
 }

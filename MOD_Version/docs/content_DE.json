@@ -2,8 +2,8 @@
   "meta": {
     "title": "Session Pilot",
     "subtitle": "Ihre Sitzungen, Limits und Tokens, in Claude Code",
-    "version": "Version 2.2.0",
-    "date": "17. Dezember 2026",
+    "version": "Version 2.3.0",
+    "date": "19. Dezember 2026",
     "project": "Session Pilot",
     "tocTitle": "Inhalt",
     "author": "Hans Tandt"
@@ -220,7 +220,7 @@
       "items": [
         "Bei Gelb (80 %) erscheint eine zweite Zeile: aktualisieren Sie Ihre Sitzungsnotizen, danach können Sie hier weitermachen.",
         "Klicken Sie auf Write session notes. Claude schreibt auf, was erledigt ist, die Entscheidungen, was noch offen ist und die nächsten Schritte. Danach arbeiten Sie in dieser Sitzung weiter.",
-        "Bei Rot (90 %) steht dort aktualisieren Sie Ihre Notizen und starten Sie eine neue Sitzung. Klicken Sie auf Close session, starten Sie dann eine neue Sitzung und lassen Sie sie die Notizen lesen (Kapitel 5). Sie blinkt, bis der Kontext wieder sinkt."
+        "Bei Rot (90 %) steht dort aktualisieren Sie jetzt Ihre Sitzungsnotizen, danach können Sie hier weitermachen. Klicken Sie auf Close session (Kapitel 5) und arbeiten Sie dann in dieser Sitzung weiter. Die Zeile blinkt, bis Ihre Notizen aktuell sind."
       ]
     },
     {
@@ -230,8 +230,8 @@
     {
       "type": "callout",
       "variant": "tip",
-      "title": "Eine neue Sitzung ist besser als Compact",
-      "text": "Bei Rot bietet das Band auch Compact an. Die Komprimierung behält nur eine Zusammenfassung des älteren Gesprächs, nicht die Details. Schreiben Sie wenn möglich die Notizen und starten Sie lieber eine neue Sitzung."
+      "title": "Nach einer Komprimierung können Sie weitermachen",
+      "text": "Die Komprimierung rührt Ihre Dateien nie an, behält aber nur eine Zusammenfassung des älteren Gesprächs. Deshalb bittet Session Pilot Claude nach jeder Komprimierung, CLAUDE.md, MEMORY.md und die letzte Sitzungsnotiz erneut zu lesen, bevor es weitergeht. Das kostet ein paar Tokens und keine zusätzliche Nachricht. Es funktioniert in einem Ordner, der eine dieser Dateien hat; ausschalten: Notizen nach einer Komprimierung erneut lesen unter Settings (Kapitel 7). Eine neue Sitzung lohnt sich nur, wenn das Gespräch lang wird: Dann kostet jede Nachricht mehr, und Session Pilot sagt es Ihnen."
     },
     {
       "type": "callout",
@@ -285,7 +285,7 @@
       "path": "figures/band-routine_de.png",
       "width": 560,
       "caption": "Abbildung 2. Close session im Band: erst der Fortschritt, dann das Ergebnis.",
-      "alt": "Zwei Bänder: eine orange Zeile „Sitzung wird beendet… Schritt 3 von 6 · 50 %“ mit einem Balken und eine grüne Zeile „✓ Ihre Notizen sind aktuell. Machen Sie hier weiter, oder starten Sie eine neue Sitzung für die nächste Aufgabe“."
+      "alt": "Zwei Bänder: eine orange Zeile „Sitzung wird beendet… Schritt 3 von 6 · 50 %“ mit einem Balken und eine grüne Zeile „✓ Ihre Notizen sind aktuell. Sie können hier weitermachen“."
     },
     {
       "type": "table",
@@ -303,12 +303,12 @@
           "Warten: Claude arbeitet die Prüfung ab."
         ],
         [
-          "✓ Ihre Notizen sind aktuell. Machen Sie hier weiter, oder starten Sie eine neue Sitzung für die nächste Aufgabe",
-          "Alles ist gespeichert. Arbeiten Sie in dieser Sitzung weiter, oder starten Sie eine neue für Ihre nächste Aufgabe."
+          "✓ Ihre Notizen sind aktuell. Sie können hier weitermachen",
+          "Alles ist gespeichert. Arbeiten Sie in dieser Sitzung weiter."
         ],
         [
-          "✓ Ihre Notizen sind aktuell. Starten Sie jetzt eine neue Sitzung",
-          "Auch bei Rot ist alles gespeichert, aber die Komprimierung ist nah: Starten Sie eine neue Sitzung für Ihre nächste Aufgabe."
+          "✓ Ihre Notizen sind aktuell. Sie können hier weitermachen; für Ihre nächste Aufgabe verbraucht eine neue Sitzung weniger Tokens",
+          "Das Gespräch ist lang (300.000 Tokens oder mehr), jede Nachricht kostet also mehr. Beenden Sie, woran Sie gerade arbeiten, und beginnen Sie Ihre nächste Aufgabe in einer neuen Sitzung."
         ],
         [
           "✓ Alles ist bereit, um diese Sitzung zu starten",
@@ -481,6 +481,10 @@
           "An"
         ],
         [
+          "Notizen nach einer Komprimierung erneut lesen",
+          "An"
+        ],
+        [
           "Bei Rot blinken",
           "An"
         ],
@@ -604,7 +608,7 @@
         ],
         [
           "`claude plugin list`",
-          "ai-usage-meter@ai-usage-meter, Version 2.2.0, enabled. „userConfig options not yet set“ ist normal: Jede Einstellung hat einen Standardwert."
+          "ai-usage-meter@ai-usage-meter, Version 2.3.0, enabled. „userConfig options not yet set“ ist normal: Jede Einstellung hat einen Standardwert."
         ]
       ]
     },
@@ -670,7 +674,7 @@
         ],
         [
           "`/meter demo here 93`",
-          "Compress rot; „aktualisieren Sie Ihre Notizen und starten Sie eine neue Sitzung“ blinkt; Close session und Compact"
+          "Compress rot; „aktualisieren Sie jetzt Ihre Sitzungsnotizen, danach können Sie hier weitermachen“ blinkt; Close session und Compact"
         ],
         [
           "`/meter demo 96`",
@@ -783,6 +787,10 @@
           "An"
         ],
         [
+          "Sehen Sie sich Notizen nach einer Komprimierung erneut lesen an",
+          "An"
+        ],
+        [
           "Sehen Sie sich Konnektoren: Hinweis auf ungenutzte und Konnektoren: ungenutzt nach (Sitzungen) an",
           "An, und 10"
         ],
@@ -837,7 +845,7 @@
         ],
         [
           "Klicken Sie auf Close session (Bereich, oder Band bei Rot)",
-          "„Sitzung wird beendet… Schritt 1 von 6“ bis 6, dann „✓ Ihre Notizen sind aktuell. Machen Sie hier weiter, oder starten Sie eine neue Sitzung für die nächste Aufgabe“"
+          "„Sitzung wird beendet… Schritt 1 von 6“ bis 6, dann „✓ Ihre Notizen sind aktuell. Sie können hier weitermachen“"
         ],
         [
           "Sehen Sie im Testordner nach",
@@ -845,7 +853,7 @@
         ],
         [
           "Tippen Sie `/meter demo here 85` und senden Sie dann eine Nachricht",
-          "Keine gelbe Warnung: Die Notizen sind aktuell. `/meter demo here 93` zeigt weiterhin Rot; klicken Sie dort auf Close session: Es endet mit „✓ Ihre Notizen sind aktuell. Starten Sie jetzt eine neue Sitzung“; dann `/meter demo off`"
+          "Keine gelbe Warnung: Die Notizen sind aktuell. `/meter demo here 93` zeigt weiterhin Rot; klicken Sie dort auf Close session: Es endet mit „✓ Ihre Notizen sind aktuell. Sie können hier weitermachen“; dann `/meter demo off`"
         ],
         [
           "Öffnen Sie eine neue Sitzung im Testordner (er hat jetzt CLAUDE.md). Tippen Sie `/meter demo here 85`, geben Sie eine kleine Aufgabe und warten Sie eine Minute, ohne zu tippen",
@@ -854,6 +862,10 @@
         [
           "Tippen Sie `/meter demo here 93`, geben Sie eine kleine Aufgabe, warten Sie eine Minute",
           "Close session läuft noch einmal von selbst; danach bei Rot nicht mehr. Dann `/meter demo off`"
+        ],
+        [
+          "Tippen Sie im selben Testordner `/compact` und senden Sie dann eine Nachricht",
+          "Eine Meldung sagt, dass eine Komprimierung lief und Claude die Notizen erneut liest; Claude liest zuerst CLAUDE.md, MEMORY.md und die letzte Sitzungsnotiz und antwortet dann"
         ],
         [
           "Wiederholen Sie den Schritt mit 85 %, tippen Sie aber innerhalb der Minute eine neue Nachricht",
@@ -1138,7 +1150,7 @@
     },
     {
       "type": "p",
-      "text": "Version 2.2.0: Die Notizen werden bei Gelb und Rot automatisch aktualisiert, zwei Arten von Kontextwarnungen, die Tokenstufen standardmäßig an, und der Abschnitt Konnektoren. Version 1.7: erstes Handbuch der Mod. MIT-Lizenz, © 2026 Hans Tandt."
+      "text": "Version 2.3.0: Nach einer Komprimierung liest Claude die Notizen erneut, und eine neue Sitzung wird nur noch bei einem langen Gespräch empfohlen. Version 2.2.0: Die Notizen werden bei Gelb und Rot automatisch aktualisiert, zwei Arten von Kontextwarnungen, die Tokenstufen standardmäßig an, und der Abschnitt Konnektoren. Version 1.7: erstes Handbuch der Mod. MIT-Lizenz, © 2026 Hans Tandt."
     }
   ]
 }

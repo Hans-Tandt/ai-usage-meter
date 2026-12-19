@@ -3,7 +3,7 @@ import type { EngineInterface, PluginOptions, Register, Timer } from 'claude-cod
 
 import type { ConnectorList, ContextInfo, MeterSettings, OtherSession, Routine, SettingRow, Window } from '../types'
 import { DEMO_ROWS, LIST_KEY, LIST_TRIES, fetchConnectorList, mcpTokensOf, serverOf, sessionsSetting, summarize } from './connectors'
-import { DEFAULTS, band, contextLevel, contextMessage, isRed, limitLevel, pane, tokenLevel } from './draw'
+import { DEFAULTS, band, contextLevel, contextMessage, isLong, limitLevel, pane, tokenLevel } from './draw'
 import type { Actions, Kit, View } from './draw'
 import { ROBOT_MS, effortLevel, robotKey, robotModel, type RobotLook, type RobotModel, type RobotState } from './robot'
 import {
@@ -89,6 +89,7 @@ const connectorsOpen = atom({ plugin: 'ai-usage-meter', key: 'connectorsOpen' } 
 const connectorDemo = atom({ plugin: 'ai-usage-meter', key: 'connectorDemo' } as const, false)
 const connectorAsks = atom({ plugin: 'ai-usage-meter', key: 'connectorAsks' } as const, 0)
 const notesDone = atom({ plugin: 'ai-usage-meter', key: 'notesDone' } as const, false)
+const notesAtRed = atom({ plugin: 'ai-usage-meter', key: 'notesAtRed' } as const, false)
 const autoLevel = atom({ plugin: 'ai-usage-meter', key: 'autoLevel' } as const, 0)
 
 // ---------- the mod's settings in the pane ----------
@@ -537,6 +538,16 @@ async function keepsNotes($: EngineInterface) {
   return false
 }
 
+// What Claude finds at the end of the conversation right after a compaction, so it works from the notes again
+// and not from the summary alone. Part of the compacted conversation itself: no extra message or turn.
+const REREAD_PROMPT =
+  'Session Pilot (automatic, after compaction): the older part of this conversation is now only a summary. ' +
+  'Before you go on, read these files again in the project folder, as far as they exist: CLAUDE.md, MEMORY.md, and ' +
+  'ONLY the latest entry of the session notes (Session_Notes.md, or the notes file CLAUDE.md names; newest on top ' +
+  'or at the bottom, as that file says). Where the summary and these files disagree about a path, a rule or a ' +
+  'decision, check which is newer and tell the user if it matters. Only read: change no file because of this ' +
+  'message. Then carry on with the task in hand, or answer the next message.'
+
 function stopAutoNotes() {
   autoTimer?.cancel()
   autoTimer = undefined
@@ -593,25 +604,26 @@ async function finishRoutine($: EngineInterface, answer: string) {
     // Done at this level, by hand or automatically: the automatic notes wait for the next level
     const level = pctLevel(await read($, settings), await read($, context))
     await update($, autoLevel, l => Math.max(l, level))
+    if (level === 2) await update($, notesAtRed, () => true)
+    await checkContext($) // the warning, the status line and the blink stop: nothing is left to do
   }
   const what = r.task === 'close' ? 'Close session' : 'Start session'
   $.ui.toast(
     next.status === 'done'
-      ? `Session Pilot: ${T.routineDone(r.task === 'close', isRed(await read($, settings), await read($, context)))}`
+      ? `Session Pilot: ${T.routineDone(r.task === 'close', isLong(await read($, settings), await read($, context)))}`
       : `Session Pilot: ${T.routineNotDone(what, next.reason ?? T.seeReply)}`,
     { timeoutMs: 10000 },
   )
 }
 
-// The blink at red: one timer flips blinkOff while the context is red and Blink is on.
+// The blink at red: one timer flips blinkOff while a red warning asks for something and Blink is on.
 const BLINK_MS = 600
 let blinkTimer: Timer | undefined
 
 async function syncBlink($: EngineInterface) {
   try {
     const s = await read($, settings)
-    const c = await read($, context)
-    const red = c?.toCompact !== undefined && contextLevel(s, c.toCompact, c.tokens) === 2
+    const red = contextMessage(await view($))?.level === 2
     if (red && s.blink) {
       blinkTimer ??= $.clock.every(BLINK_MS, () => void update($, blinkOff, b => !b))
       return
@@ -882,15 +894,15 @@ async function checkContext($: EngineInterface) {
     const shown = await read($, ctxLevel)
     if (level < shown && c.toCompact < s.sessLevel1 - 5 && tokenLevel(s, c.tokens) === 0) {
       await update($, ctxLevel, () => 0)
+      await update($, notesAtRed, () => false)
       await update($, notesDone, () => false) // a new start (compaction, /clear): notes count again from here
       await update($, autoLevel, () => 0)
     }
-    if (level === 2) $.ui.status(`Session Pilot: ${contextMessage({ ...(await view($)), context: c })?.text ?? (await L($)).startNew}`)
-    else $.ui.status(undefined)
+    const m = contextMessage({ ...(await view($)), context: c })
+    $.ui.status(m?.level === 2 ? `Session Pilot: ${m.text}` : undefined)
     await syncBlink($)
     if (level <= shown) return
     await update($, ctxLevel, () => level)
-    const m = contextMessage({ ...(await view($)), context: c })
     if (m) $.ui.toast(`Session Pilot: ${m.text}.`, { timeoutMs: 10000 })
   } catch {}
 }
@@ -912,6 +924,7 @@ async function view($: EngineInterface): Promise<View> {
     blinkOff: await read($, blinkOff),
     routine: await read($, routine),
     notesDone: await read($, notesDone),
+    notesAtRed: await read($, notesAtRed),
     prompted: await read($, prompted),
     robot: await read($, robotView),
     modelName: await read($, robotSeen).then(s => (s.name ? `${s.name}${s.effortName ? ` · effort ${s.effortName}` : ''}` : null)),
@@ -1333,7 +1346,6 @@ export const register: Register = (on, engine) => {
     return next(e)
   }).catch(($, e, next) => (next.called ? undefined : next(e)))
 
-  // Note when compaction runs; never block or change it.
   // The pane closed some other way (its close mark, Esc, a reload): Details opens it again next time.
   on('ui.close', async ($, e, next) => {
     const result = await next(e)
@@ -1343,7 +1355,16 @@ export const register: Register = (on, engine) => {
     return result
   }).catch(($, e, next) => (next.called ? undefined : next(e)))
 
+  // Compaction ran in the main conversation: note it, and (setting "Re-read the notes after compaction") add the
+  // request to read the notes again. Never blocks it or touches the summary. Not for a helper agent's own
+  // compaction, nor for `precompute`, which only prepares a summary for later.
   on('session.compact', async ($, e, next) => {
+    const result = await next(e)
+    if (e.agentId || e.trigger === 'precompute' || !result.messages) return result
+    let reread = false
+    try {
+      reread = options.rereadNotes !== false && (await keepsNotes($))
+    } catch {}
     try {
       const at = await $.clock.now()
       await patchContext($, await $.session.id(), { compactedAt: new Date(at).toISOString() })
@@ -1352,12 +1373,13 @@ export const register: Register = (on, engine) => {
       await update($, turns, () => [])
       if ((await read($, settings)).notifyCompaction) {
         $.ui.toast(
-          `Session Pilot: ${(await L($)).compactionRan}`,
+          `Session Pilot: ${reread ? (await L($)).compactionReread : (await L($)).compactionRan}`,
           { timeoutMs: 10000 },
         )
       }
     } catch {}
-    return next(e)
+    if (!reread) return result
+    return { ...result, messages: [...result.messages, { role: 'user' as const, text: REREAD_PROMPT, toolUses: [] }] }
   }).catch(($, e, next) => (next.called ? undefined : next(e)))
 
   on('session.end', async ($, e, next) => {

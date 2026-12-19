@@ -2,8 +2,8 @@
   "meta": {
     "title": "Session Pilot",
     "subtitle": "Ihre Sitzungen, Limits und Tokens, in Claude Code",
-    "version": "Version 2.2.0",
-    "date": "17. Dezember 2026",
+    "version": "Version 2.3.0",
+    "date": "19. Dezember 2026",
     "project": "Session Pilot",
     "tocTitle": "Inhalt"
   },
@@ -93,15 +93,15 @@
   "steps4": [
     "Bei Gelb (80 %) erscheint eine zweite Zeile: aktualisieren Sie Ihre Sitzungsnotizen, danach können Sie hier weitermachen.",
     "Klicken Sie auf Write session notes. Claude schreibt auf, was erledigt ist, die Entscheidungen, was noch offen ist und die nächsten Schritte. Danach arbeiten Sie in dieser Sitzung weiter.",
-    "Bei Rot (90 %) steht dort aktualisieren Sie Ihre Notizen und starten Sie eine neue Sitzung. Klicken Sie auf Close session, starten Sie dann eine neue Sitzung und lassen Sie sie die Notizen lesen (Kapitel 5). Sie blinkt, bis der Kontext wieder sinkt."
+    "Bei Rot (90 %) steht dort aktualisieren Sie jetzt Ihre Sitzungsnotizen, danach können Sie hier weitermachen. Klicken Sie auf Close session (Kapitel 5) und arbeiten Sie dann in dieser Sitzung weiter. Die Zeile blinkt, bis Ihre Notizen aktuell sind."
   ],
   "p4": "Bei Rot sagt die Statuszeile unter dem Eingabefeld dasselbe, sodass Sie es auch bei ausgeblendetem Band sehen. Sobald Close session sagt, dass Ihre Notizen aktuell sind, bleibt die gelbe Zeile bis Rot weg. Nach einer Komprimierung kommt sie wie gewohnt bei 80 % wieder.",
   "auto_t": "Die Notizen werden für Sie aktualisiert",
   "auto": "In einem Ordner, der schon CLAUDE.md, MEMORY.md oder Session_Notes.md hat, erledigt Session Pilot Schritt 2 für Sie. Endet Claudes Antwort bei Gelb, wartet die Mod eine Minute. Schicken Sie keine neue Nachricht, startet sie Close session, das CLAUDE.md, MEMORY.md und die Sitzungsnotizen wie gewohnt aktualisiert, und eine kurze Meldung sagt es: „85 % bis zur Komprimierung: Ihre Notizen werden automatisch aktualisiert (Close session)“. Bei Rot tut sie das noch einmal, danach nicht mehr. Tippen Sie innerhalb der Minute eine Nachricht, wartet sie bis eine Minute nach Claudes nächster Antwort. Eine Tokenwarnung löst das nie aus. In anderen Ordnern nutzen Sie die Schaltfläche Write session notes. Ausschalten: Notizen automatisch aktualisieren unter Settings (Kapitel 7).",
   "tok_t": "Zwei Arten von Warnungen",
   "tok": "Die Warnungen in den Schritten oben kommen nahe am Komprimierungspunkt (ein %). Ein großes Gespräch hat eine eigene Warnung, ab einer Tokenzahl: „312k Tokens: jede Nachricht sendet sie alle erneut, starten Sie also bei Ihrer nächsten Aufgabe eine neue Sitzung“. Diese geht um Kosten, und verloren geht nichts: Jede Nachricht sendet das ganze Gespräch erneut, Ihre Limits sind also schneller verbraucht. Starten Sie eine neue Sitzung, wenn Sie Ihre nächste Aufgabe beginnen. Bei Rot (500.000 Tokens) bittet sie, zuerst Ihre Notizen zu aktualisieren. Kapitel 11 erklärt die Stufen.",
-  "new_t": "Eine neue Sitzung ist besser als Compact",
-  "new": "Bei Rot bietet das Band auch Compact an. Die Komprimierung behält nur eine Zusammenfassung des älteren Gesprächs, nicht die Details. Schreiben Sie wenn möglich die Notizen und starten Sie lieber eine neue Sitzung.",
+  "new_t": "Nach einer Komprimierung können Sie weitermachen",
+  "new": "Die Komprimierung rührt Ihre Dateien nie an, behält aber nur eine Zusammenfassung des älteren Gesprächs. Deshalb bittet Session Pilot Claude nach jeder Komprimierung, CLAUDE.md, MEMORY.md und die letzte Sitzungsnotiz erneut zu lesen, bevor es weitergeht. Das kostet ein paar Tokens und keine zusätzliche Nachricht. Es funktioniert in einem Ordner, der eine dieser Dateien hat; ausschalten: Notizen nach einer Komprimierung erneut lesen unter Settings (Kapitel 7). Eine neue Sitzung lohnt sich nur, wenn das Gespräch lang wird: Dann kostet jede Nachricht mehr, und Session Pilot sagt es Ihnen.",
   "h5": "6. Die Details öffnen",
   "fig2": "Abbildung 3. /meter zeigt beide Limits, den Kontext dieser Sitzung, die letzten Runden und Ihre anderen Sitzungen.",
   "alt2": "Der Detailbereich: die Balken Session und Week mit Rücksetzzeiten, der Balken Compress bei 84 %, ein kleines Diagramm der letzten Runden, drei Schaltflächen und zwei andere Sitzungen.",
@@ -187,6 +187,10 @@
     ],
     [
       "Notizen automatisch aktualisieren",
+      "An"
+    ],
+    [
+      "Notizen nach einer Komprimierung erneut lesen",
       "An"
     ],
     [
@@ -363,11 +367,11 @@
     "Session und Week brauchen ein Claude-Abo mit Nutzungslimits; mit einem API-Schlüssel bleiben sie leer.",
     "Die Werte werden aktualisiert, wenn eine Sitzung startet oder antwortet. Nutzung im Chat zählt zu den Limits, aktualisiert sie aber nicht."
   ],
-  "history": "Version 2.2.0: Die Notizen werden bei Gelb und Rot automatisch aktualisiert, zwei Arten von Kontextwarnungen, die Tokenstufen standardmäßig an, und der Abschnitt Konnektoren. Version 1.7: erstes Handbuch der Mod. MIT-Lizenz, © 2026 Hans Tandt.",
+  "history": "Version 2.3.0: Nach einer Komprimierung liest Claude die Notizen erneut, und eine neue Sitzung wird nur noch bei einem langen Gespräch empfohlen. Version 2.2.0: Die Notizen werden bei Gelb und Rot automatisch aktualisiert, zwei Arten von Kontextwarnungen, die Tokenstufen standardmäßig an, und der Abschnitt Konnektoren. Version 1.7: erstes Handbuch der Mod. MIT-Lizenz, © 2026 Hans Tandt.",
   "h_cs": "5. Sitzungen sicher schließen und starten",
   "p_cs": "Zwei Schaltflächen führen zwei Prompts aus, die mit der Mod kommen. Close session prüft alles, was diese Sitzung getan hat, und speichert es in CLAUDE.md, MEMORY.md und den Sitzungsnotizen. Start session liest diese Dateien in der nächsten Sitzung oder legt sie in einem neuen Projekt an und macht dort weiter, wo Sie aufgehört haben. Führen Sie Close session später in derselben Sitzung noch einmal aus, aktualisiert es die bereits geschriebene Notiz, statt eine zweite hinzuzufügen: Die offenen Schritte bleiben Wort für Wort erhalten, ältere Notizen werden nie gekürzt.",
   "fig3": "Abbildung 2. Close session im Band: erst der Fortschritt, dann das Ergebnis.",
-  "alt3": "Zwei Bänder: eine orange Zeile „Sitzung wird beendet… Schritt 3 von 6 · 50 %“ mit einem Balken und eine grüne Zeile „✓ Ihre Notizen sind aktuell. Machen Sie hier weiter, oder starten Sie eine neue Sitzung für die nächste Aufgabe“.",
+  "alt3": "Zwei Bänder: eine orange Zeile „Sitzung wird beendet… Schritt 3 von 6 · 50 %“ mit einem Balken und eine grüne Zeile „✓ Ihre Notizen sind aktuell. Sie können hier weitermachen“.",
   "where_h": [
     "Schaltfläche",
     "Wo"
@@ -394,12 +398,12 @@
       "Warten: Claude arbeitet die Prüfung ab."
     ],
     [
-      "✓ Ihre Notizen sind aktuell. Machen Sie hier weiter, oder starten Sie eine neue Sitzung für die nächste Aufgabe",
-      "Alles ist gespeichert. Arbeiten Sie in dieser Sitzung weiter, oder starten Sie eine neue für Ihre nächste Aufgabe."
+      "✓ Ihre Notizen sind aktuell. Sie können hier weitermachen",
+      "Alles ist gespeichert. Arbeiten Sie in dieser Sitzung weiter."
     ],
     [
-      "✓ Ihre Notizen sind aktuell. Starten Sie jetzt eine neue Sitzung",
-      "Auch bei Rot ist alles gespeichert, aber die Komprimierung ist nah: Starten Sie eine neue Sitzung für Ihre nächste Aufgabe."
+      "✓ Ihre Notizen sind aktuell. Sie können hier weitermachen; für Ihre nächste Aufgabe verbraucht eine neue Sitzung weniger Tokens",
+      "Das Gespräch ist lang (300.000 Tokens oder mehr), jede Nachricht kostet also mehr. Beenden Sie, woran Sie gerade arbeiten, und beginnen Sie Ihre nächste Aufgabe in einer neuen Sitzung."
     ],
     [
       "✓ Alles ist bereit, um diese Sitzung zu starten",
@@ -445,7 +449,7 @@
         ],
         [
           "`claude plugin list`",
-          "ai-usage-meter@ai-usage-meter, Version 2.2.0, enabled. „userConfig options not yet set“ ist normal: Jede Einstellung hat einen Standardwert."
+          "ai-usage-meter@ai-usage-meter, Version 2.3.0, enabled. „userConfig options not yet set“ ist normal: Jede Einstellung hat einen Standardwert."
         ]
       ]
     ],
@@ -487,7 +491,7 @@
         ],
         [
           "`/meter demo here 93`",
-          "Compress rot; „aktualisieren Sie Ihre Notizen und starten Sie eine neue Sitzung“ blinkt; Close session und Compact"
+          "Compress rot; „aktualisieren Sie jetzt Ihre Sitzungsnotizen, danach können Sie hier weitermachen“ blinkt; Close session und Compact"
         ],
         [
           "`/meter demo 96`",
@@ -576,6 +580,10 @@
           "An"
         ],
         [
+          "Sehen Sie sich Notizen nach einer Komprimierung erneut lesen an",
+          "An"
+        ],
+        [
           "Sehen Sie sich Konnektoren: Hinweis auf ungenutzte und Konnektoren: ungenutzt nach (Sitzungen) an",
           "An, und 10"
         ],
@@ -618,7 +626,7 @@
         ],
         [
           "Klicken Sie auf Close session (Bereich, oder Band bei Rot)",
-          "„Sitzung wird beendet… Schritt 1 von 6“ bis 6, dann „✓ Ihre Notizen sind aktuell. Machen Sie hier weiter, oder starten Sie eine neue Sitzung für die nächste Aufgabe“"
+          "„Sitzung wird beendet… Schritt 1 von 6“ bis 6, dann „✓ Ihre Notizen sind aktuell. Sie können hier weitermachen“"
         ],
         [
           "Sehen Sie im Testordner nach",
@@ -626,7 +634,7 @@
         ],
         [
           "Tippen Sie `/meter demo here 85` und senden Sie dann eine Nachricht",
-          "Keine gelbe Warnung: Die Notizen sind aktuell. `/meter demo here 93` zeigt weiterhin Rot; klicken Sie dort auf Close session: Es endet mit „✓ Ihre Notizen sind aktuell. Starten Sie jetzt eine neue Sitzung“; dann `/meter demo off`"
+          "Keine gelbe Warnung: Die Notizen sind aktuell. `/meter demo here 93` zeigt weiterhin Rot; klicken Sie dort auf Close session: Es endet mit „✓ Ihre Notizen sind aktuell. Sie können hier weitermachen“; dann `/meter demo off`"
         ],
         [
           "Öffnen Sie eine neue Sitzung im Testordner (er hat jetzt CLAUDE.md). Tippen Sie `/meter demo here 85`, geben Sie eine kleine Aufgabe und warten Sie eine Minute, ohne zu tippen",
@@ -635,6 +643,10 @@
         [
           "Tippen Sie `/meter demo here 93`, geben Sie eine kleine Aufgabe, warten Sie eine Minute",
           "Close session läuft noch einmal von selbst; danach bei Rot nicht mehr. Dann `/meter demo off`"
+        ],
+        [
+          "Tippen Sie im selben Testordner `/compact` und senden Sie dann eine Nachricht",
+          "Eine Meldung sagt, dass eine Komprimierung lief und Claude die Notizen erneut liest; Claude liest zuerst CLAUDE.md, MEMORY.md und die letzte Sitzungsnotiz und antwortet dann"
         ],
         [
           "Wiederholen Sie den Schritt mit 85 %, tippen Sie aber innerhalb der Minute eine neue Nachricht",

@@ -81,7 +81,7 @@ test('the band shows Session, Week and Compress, and the red warning, on every s
     expect(await ui.find({ type: 'Text', text: /^42%$/ })).toBeTruthy()
     expect(await ui.find({ type: 'Text', text: /^Compress$/ })).toBeTruthy()
     expect(await ui.find({ type: 'Text', text: /^92%$/ })).toBeTruthy()
-    expect((await ui.find({ type: 'Text', text: /start a new session/ }))?.text).toMatch(/92% to compaction/)
+    expect((await ui.find({ type: 'Text', text: /then you can carry on here/ }))?.text).toMatch(/92% to compaction/)
     // At red the band offers Close session (and Compact) instead of Write session notes
     expect(await ui.find({ type: 'Button', key: 'close' })).toBeTruthy()
     expect(await ui.find({ type: 'Button', key: 'compact' })).toBeTruthy()
@@ -104,7 +104,7 @@ test('the pane shows the limits, the context and the buttons', async ($, on) => 
     expect(await ui.find({ type: 'Text', text: /Session \(5-hour limit\)/ })).toBeTruthy()
     expect(await ui.find({ type: 'Text', text: /update your session notes, then you can carry on here/ })).toBeTruthy()
     expect(await ui.find({ type: 'Button', key: 'compact' })).toBeTruthy()
-    expect(await ui.find({ type: 'Text', text: /Session Pilot 2\.2\.0 · Hans Tandt · hanstandt\.be/ })).toBeTruthy()
+    expect(await ui.find({ type: 'Text', text: /Session Pilot 2\.3\.0 · Hans Tandt · hanstandt\.be/ })).toBeTruthy()
     await ui.unmount()
   }
 })
@@ -155,7 +155,7 @@ test('a leftover AIUsageMeter.exe without its settings file does not count as th
   await ui.unmount()
 })
 
-const RED_LINE = { type: 'Text', text: /start a new session/ } as const
+const RED_LINE = { type: 'Text', text: /update your session notes now/ } as const
 
 test('at red, the warning line blinks', async ($, on) => {
   const clock = engine(on)
@@ -241,7 +241,7 @@ test('Close session reports progress, then "notes up to date"; Start session use
 
   await $.turn.complete(turnEnd('Done.\n<<<NEXT_SESSION\nRead CLAUDE.md and build the export.\nNEXT_SESSION>>>\n**You are safe to close this session now.**'))
   band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  expect(await band.find({ type: 'Text', text: /Your notes are up to date\. Carry on here, or start a new session for the next task/ })).toBeTruthy()
+  expect(await band.find({ type: 'Text', text: /Your notes are up to date\. You can carry on here$/ })).toBeTruthy()
   await band.unmount()
 
   // Start session in the next session: the hand-over goes along with Prompt 0
@@ -536,7 +536,7 @@ test('after Close session says YES, yellow waits until red; after a new start ye
 
   // Red still warns
   await $.command.run({ command: 'meter', args: 'demo here 93', ...TYPED })
-  expect(await shows(/93% to compaction: update your notes and start a new session/)).toBe(true)
+  expect(await shows(/93% to compaction: update your session notes now, then you can carry on here/)).toBe(true)
 
   // After compaction the context drops: yellow is armed again
   await $.command.run({ command: 'meter', args: 'demo here 30', ...TYPED })
@@ -544,30 +544,55 @@ test('after Close session says YES, yellow waits until red; after a new start ye
   expect(await shows(/85% to compaction: update your session notes, then you can carry on here/)).toBe(true)
 })
 
-test('Close session at red: notes up to date, and the band and toast say to start a new session', async ($, on) => {
-  const sent: string[] = []
+// Close session at 95 % (152k tokens in the demo) with a YES, then what the band and the toasts say.
+async function closedAtRed($: Engine, on: On) {
   const toasts: string[] = []
-  const clock = routineEngine(on, sent, toasts)
+  const clock = routineEngine(on, [], toasts)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'meter', args: 'demo here 95', ...TYPED })
+  await $.command.run({ command: 'meter', args: 'close-session', ...TYPED })
+  await clock.advance(50)
+  await $.turn.complete(turnEnd('Done.\n**You are safe to close this session now.**'))
   const shows = async (text: RegExp) => {
     const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
     const found = !!(await band.find({ type: 'Text', text }))
     await band.unmount()
     return found
   }
-  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
-  await $.command.run({ command: 'meter', args: 'demo here 95', ...TYPED })
-  await $.command.run({ command: 'meter', args: 'close-session', ...TYPED })
-  await clock.advance(50)
-  await $.turn.complete(turnEnd('Done.\n**You are safe to close this session now.**'))
-  expect(await shows(/Your notes are up to date\. Start a new session now/)).toBe(true)
-  expect(await shows(/Carry on here/)).toBe(false)
-  expect(toasts.some(t => t.includes('Start a new session now'))).toBe(true)
-  expect(toasts.some(t => t.includes('Carry on here'))).toBe(false)
+  return { toasts, shows, clock }
+}
+
+test('Close session at red: you can carry on; no word of a new session, and no red warning or blink after it', async ($, on) => {
+  const { toasts, shows, clock } = await closedAtRed($, on)
+  expect(await shows(/Your notes are up to date\. You can carry on here$/)).toBe(true)
+  expect(toasts.some(t => t.includes('You can carry on here.'))).toBe(true)
+  expect(toasts.some(t => t.includes('new session'))).toBe(false)
+
+  await $.prompt.submit({ text: 'next task', wait: false, origin: TYPED.origin })
+  await $.turn.complete(turnEnd('ok'))
+  expect(await shows(/to compaction:/)).toBe(false)
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  for (let i = 0; i < 3; i++) {
+    expect((await band.find({ type: 'Text', text: /^95%$/ }))?.props.dimColor).toBeFalsy()
+    await clock.advance(600)
+  }
+  await band.unmount()
+
+  // After compaction the context drops: the warnings are armed again
+  await $.command.run({ command: 'meter', args: 'demo here 20', ...TYPED })
+  await $.command.run({ command: 'meter', args: 'demo here 93', ...TYPED })
+  expect(await shows(/93% to compaction: update your session notes now/)).toBe(true)
+})
+
+test('Close session in a long conversation advises a new session for the next task', { options: { tokenYellow: 100000 } }, async ($, on) => {
+  const { toasts, shows } = await closedAtRed($, on)
+  expect(await shows(/You can carry on here; for your next task a new session uses fewer tokens/)).toBe(true)
+  expect(toasts.some(t => t.includes('a new session uses fewer tokens'))).toBe(true)
 })
 
 // The automatic notes: the routine engine, plus the files the folder has.
-function autoEngine(on: On, sent: string[], files = ['D:/Dev/MyProject/CLAUDE.md']) {
-  const clock = routineEngine(on, sent)
+function autoEngine(on: On, sent: string[], files = ['D:/Dev/MyProject/CLAUDE.md'], toasts: string[] = []) {
+  const clock = routineEngine(on, sent, toasts)
   on('fs.exists', (_, e) => ({ value: files.includes(e.path.replace(/\\/g, '/')) })) // Windows hands back slashes
   return clock
 }
@@ -628,6 +653,56 @@ test('no automatic notes in a folder without CLAUDE.md, MEMORY.md or Session_Not
   await replyAt($, clock, 85)
   await replyAt($, clock, 93)
   expect(closes(sent)).toHaveLength(0)
+})
+
+// A compaction as Claude Code runs it: the hook beneath answers with the summary.
+const SUMMARY = { role: 'user', text: 'Summary of the older conversation', toolUses: [] } as const
+type Compaction = { trigger: 'auto' | 'manual' | 'precompute'; agentId?: string }
+async function compacted($: Engine, on: On, files: string[], runs: Compaction[], answer: object = { messages: [SUMMARY] }) {
+  const toasts: string[] = []
+  autoEngine(on, [], files, toasts)
+  on('session.compact', () => answer as never)
+  await $.session.start({ cwd: 'D:/Dev/MyProject', surface: 'desktop', isInteractive: true })
+  const texts: string[][] = []
+  for (const run of runs) {
+    const r = await $.session.compact({ ...run, messages: [SUMMARY] } as never)
+    texts.push((r.messages ?? []).map(m => m.text))
+  }
+  return { texts, toasts: toasts.filter(t => t.includes('compaction ran')) }
+}
+const NOTES_FOLDER = ['D:/Dev/MyProject/MEMORY.md']
+
+test('after compaction Claude is asked to read the notes again, behind the summary', async ($, on) => {
+  const { texts, toasts } = await compacted($, on, NOTES_FOLDER, [{ trigger: 'auto' }, { trigger: 'manual' }])
+  for (const t of texts) {
+    expect(t).toHaveLength(2)
+    expect(t[0]).toBe(SUMMARY.text)
+    expect(t[1]).toContain('CLAUDE.md, MEMORY.md, and ONLY the latest entry of the session notes')
+  }
+  expect(toasts).toHaveLength(2)
+  expect(toasts[0]).toContain('so you can carry on here')
+})
+
+test('a summary prepared ahead, or a helper agent compacting, is not a compaction of this conversation', async ($, on) => {
+  const { texts, toasts } = await compacted($, on, NOTES_FOLDER, [{ trigger: 'precompute' }, { trigger: 'auto', agentId: 'agent-1' }])
+  expect(texts).toEqual([[SUMMARY.text], [SUMMARY.text]])
+  expect(toasts).toHaveLength(0)
+})
+
+test('a compaction that did not go through is not counted', async ($, on) => {
+  const { toasts } = await compacted($, on, NOTES_FOLDER, [{ trigger: 'auto' }], { skip: 'blocked' })
+  expect(toasts).toHaveLength(0)
+})
+
+test('without notes in the folder, the summary stays as it is', async ($, on) => {
+  const { texts, toasts } = await compacted($, on, [], [{ trigger: 'auto' }])
+  expect(texts).toEqual([[SUMMARY.text]])
+  expect(toasts[0]).toContain('check that paths, rules and decisions are still right')
+})
+
+test('with "Re-read the notes after compaction" off, the summary stays as it is', { options: { rereadNotes: false } }, async ($, on) => {
+  const { texts } = await compacted($, on, NOTES_FOLDER, [{ trigger: 'auto' }])
+  expect(texts).toEqual([[SUMMARY.text]])
 })
 
 test('/meter demo connectors: the pane lists the servers per group, the band names the unused connector', async ($, on) => {
@@ -981,12 +1056,12 @@ test('/meter language fr switches the band to French at once', async ($, on) => 
   await $.command.run({ command: 'meter', args: 'demo 40', ...TYPED })
   await $.command.run({ command: 'meter', args: 'demo here 93', ...TYPED })
   let band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  expect(await band.find({ type: 'Text', text: /93% to compaction: update your notes and start a new session/ })).toBeTruthy()
+  expect(await band.find({ type: 'Text', text: /93% to compaction: update your session notes now, then you can carry on here/ })).toBeTruthy()
   await band.unmount()
   const r = (await $.command.run({ command: 'meter', args: 'language fr', ...TYPED })) as { text?: string }
   expect(r.text).toContain('Français')
   band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  expect(await band.find({ type: 'Text', text: /93 % avant la compaction : mettez à jour vos notes et démarrez une nouvelle session/ })).toBeTruthy()
+  expect(await band.find({ type: 'Text', text: /93 % avant la compaction : mettez à jour vos notes de session maintenant, puis vous pouvez continuer ici/ })).toBeTruthy()
   await band.unmount()
   const bad = (await $.command.run({ command: 'meter', args: 'language xx', ...TYPED })) as { text?: string }
   expect(bad.text).toContain('/meter language en|nl|fr|de')

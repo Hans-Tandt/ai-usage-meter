@@ -2,8 +2,8 @@
   "meta": {
     "title": "Session Pilot",
     "subtitle": "Je sessies, limieten en tokens, in Claude Code",
-    "version": "Versie 2.2.0",
-    "date": "17 december 2026",
+    "version": "Versie 2.3.0",
+    "date": "19 december 2026",
     "project": "Session Pilot",
     "tocTitle": "Inhoud"
   },
@@ -93,15 +93,15 @@
   "steps4": [
     "Bij geel (80 %) verschijnt een tweede regel: werk je sessienotities bij, daarna kun je hier verder.",
     "Klik op Write session notes. Claude schrijft op wat er gedaan is, de beslissingen, wat nog open staat en de volgende stappen. Werk daarna verder in deze sessie.",
-    "Bij rood (90 %) staat er werk je notities bij en start een nieuwe sessie. Klik op Close session, start dan een nieuwe sessie en laat die de notities lezen (hoofdstuk 5). Hij knippert tot de context weer zakt."
+    "Bij rood (90 %) staat er werk nu je sessienotities bij, daarna kun je hier verder. Klik op Close session (hoofdstuk 5) en werk dan verder in deze sessie. De regel knippert tot je notities bijgewerkt zijn."
   ],
   "p4": "Bij rood zegt de statusregel onder het invoerveld hetzelfde, dus je ziet het ook als de band verborgen is. Zodra Close session zegt dat je notities bijgewerkt zijn, blijft de gele regel weg tot rood. Na het comprimeren komt hij weer gewoon bij 80 %.",
   "auto_t": "De notities worden voor je bijgewerkt",
   "auto": "In een map die al CLAUDE.md, MEMORY.md of Session_Notes.md heeft, doet Session Pilot stap 2 voor je. Eindigt het antwoord van Claude bij geel, dan wacht hij één minuut. Stuur je geen nieuw bericht, dan start hij Close session, dat CLAUDE.md, MEMORY.md en de sessienotities zoals altijd bijwerkt, en een korte melding zegt het: \"85% tot comprimeren: je notities worden automatisch bijgewerkt (Close session)\". Bij rood doet hij dat nog één keer, daarna niet meer. Typ je binnen die minuut een bericht, dan wacht hij tot een minuut na het volgende antwoord van Claude. Een tokenwaarschuwing start dit nooit. In andere mappen gebruik je de knop Write session notes. Uitzetten: Notities automatisch bijwerken bij Settings (hoofdstuk 7).",
   "tok_t": "Twee soorten waarschuwingen",
   "tok": "De waarschuwingen in de stappen hierboven komen bij het comprimeerpunt (een %). Een groot gesprek krijgt een eigen waarschuwing, bij een aantal tokens: \"312k tokens: elk bericht stuurt ze allemaal opnieuw, start dus een nieuwe sessie bij je volgende taak\". Die gaat over kosten, en er gaat niets verloren: elk bericht stuurt het hele gesprek opnieuw, dus je limieten raken sneller op. Start een nieuwe sessie wanneer je aan je volgende taak begint. Bij rood (500.000 tokens) vraagt ze om eerst je notities bij te werken. Hoofdstuk 11 legt de niveaus uit.",
-  "new_t": "Een nieuwe sessie is beter dan Compact",
-  "new": "Bij rood biedt de band ook Compact aan. Comprimeren houdt alleen een samenvatting van het oudere gesprek over, niet de details. Schrijf als het kan de notities en start liever een nieuwe sessie.",
+  "new_t": "Na het comprimeren kun je verder",
+  "new": "Comprimeren raakt je bestanden nooit aan, maar houdt alleen een samenvatting van het oudere gesprek over. Daarom vraagt Session Pilot na elke keer comprimeren aan Claude om CLAUDE.md, MEMORY.md en de laatste sessienotitie opnieuw te lezen voor het verdergaat. Dat kost een paar tokens en geen extra bericht. Het werkt in een map die een van die bestanden heeft; uitzetten doe je met Notities opnieuw lezen na het comprimeren bij Settings (hoofdstuk 7). Een nieuwe sessie loont alleen als het gesprek lang wordt: dan kost elk bericht meer, en Session Pilot zegt het je.",
   "h5": "6. Open de details",
   "fig2": "Figuur 3. /meter toont beide limieten, de context van deze sessie, de laatste beurten en je andere sessies.",
   "alt2": "Het detailpaneel: de balken Session en Week met resettijden, de balk Compress op 84 %, een kleine grafiek van de laatste beurten, drie knoppen en twee andere sessies.",
@@ -187,6 +187,10 @@
     ],
     [
       "Notities automatisch bijwerken",
+      "Aan"
+    ],
+    [
+      "Notities opnieuw lezen na het comprimeren",
       "Aan"
     ],
     [
@@ -363,11 +367,11 @@
     "Session en Week hebben een Claude-abonnement met gebruikslimieten nodig; met een API-sleutel blijven ze leeg.",
     "De cijfers vernieuwen als een sessie start of antwoordt. Gebruik in Chat telt mee, maar werkt de cijfers niet bij."
   ],
-  "history": "Versie 2.2.0: de notities worden automatisch bijgewerkt bij geel en rood, twee soorten contextwaarschuwingen, de tokenniveaus standaard aan, en het onderdeel Connectors. Versie 1.7: eerste handleiding van de mod. MIT-licentie, © 2026 Hans Tandt.",
+  "history": "Versie 2.3.0: na het comprimeren leest Claude de notities opnieuw, en een nieuwe sessie wordt alleen nog aangeraden bij een lang gesprek. Versie 2.2.0: de notities worden automatisch bijgewerkt bij geel en rood, twee soorten contextwaarschuwingen, de tokenniveaus standaard aan, en het onderdeel Connectors. Versie 1.7: eerste handleiding van de mod. MIT-licentie, © 2026 Hans Tandt.",
   "h_cs": "5. Sluit en start een sessie veilig",
   "p_cs": "Twee knoppen voeren twee prompts uit die bij de mod horen. Close session controleert alles wat deze sessie deed en bewaart het in CLAUDE.md, MEMORY.md en de sessienotities. Start session leest die bestanden in de volgende sessie, of maakt ze aan in een nieuw project, en gaat verder waar je stopte. Voer je Close session later in dezelfde sessie nog eens uit, dan werkt het de notitie bij die het al schreef, in plaats van een tweede toe te voegen: de open stappen blijven woord voor woord staan, en oudere notities worden nooit ingekort.",
   "fig3": "Figuur 2. Close session in de band: eerst de voortgang, dan het resultaat.",
-  "alt3": "Twee banden: een oranje regel \"Sessie afsluiten… stap 3 van 6 · 50%\" met een balk, en een groene regel \"✓ Je notities zijn bijgewerkt. Ga hier verder, of start een nieuwe sessie voor de volgende taak\".",
+  "alt3": "Twee banden: een oranje regel \"Sessie afsluiten… stap 3 van 6 · 50%\" met een balk, en een groene regel \"✓ Je notities zijn bijgewerkt. Je kunt hier verder\".",
   "where_h": [
     "Knop",
     "Waar"
@@ -394,12 +398,12 @@
       "Wacht: Claude werkt de controle af."
     ],
     [
-      "✓ Je notities zijn bijgewerkt. Ga hier verder, of start een nieuwe sessie voor de volgende taak",
-      "Alles is bewaard. Werk verder in deze sessie, of start een nieuwe voor je volgende taak."
+      "✓ Je notities zijn bijgewerkt. Je kunt hier verder",
+      "Alles is bewaard. Werk verder in deze sessie."
     ],
     [
-      "✓ Je notities zijn bijgewerkt. Start nu een nieuwe sessie",
-      "Ook bij rood is alles bewaard, maar compaction is dichtbij: start een nieuwe sessie voor je volgende taak."
+      "✓ Je notities zijn bijgewerkt. Je kunt hier verder; voor je volgende taak verbruikt een nieuwe sessie minder tokens",
+      "Het gesprek is lang (300.000 tokens of meer), dus elk bericht kost meer. Maak af waar je mee bezig bent en begin je volgende taak in een nieuwe sessie."
     ],
     [
       "✓ Alles is klaar om deze sessie te starten",
@@ -445,7 +449,7 @@
         ],
         [
           "`claude plugin list`",
-          "ai-usage-meter@ai-usage-meter, versie 2.2.0, enabled. \"userConfig options not yet set\" is normaal: elke instelling heeft een standaardwaarde."
+          "ai-usage-meter@ai-usage-meter, versie 2.3.0, enabled. \"userConfig options not yet set\" is normaal: elke instelling heeft een standaardwaarde."
         ]
       ]
     ],
@@ -487,7 +491,7 @@
         ],
         [
           "`/meter demo here 93`",
-          "Compress rood; \"werk je notities bij en start een nieuwe sessie\" knippert; Close session en Compact"
+          "Compress rood; \"werk nu je sessienotities bij, daarna kun je hier verder\" knippert; Close session en Compact"
         ],
         [
           "`/meter demo 96`",
@@ -576,6 +580,10 @@
           "Aan"
         ],
         [
+          "Kijk naar Notities opnieuw lezen na het comprimeren",
+          "Aan"
+        ],
+        [
           "Kijk naar Connectors: hint bij ongebruikte en Connectors: ongebruikt na (sessies)",
           "Aan, en 10"
         ],
@@ -618,7 +626,7 @@
         ],
         [
           "Klik op Close session (paneel, of band bij rood)",
-          "\"Sessie afsluiten… stap 1 van 6\" tot 6, dan \"✓ Je notities zijn bijgewerkt. Ga hier verder, of start een nieuwe sessie voor de volgende taak\""
+          "\"Sessie afsluiten… stap 1 van 6\" tot 6, dan \"✓ Je notities zijn bijgewerkt. Je kunt hier verder\""
         ],
         [
           "Kijk in de testmap",
@@ -626,7 +634,7 @@
         ],
         [
           "Typ `/meter demo here 85` en stuur dan een bericht",
-          "Geen gele waarschuwing: de notities zijn bijgewerkt. `/meter demo here 93` toont nog wel rood; klik daar op Close session: het eindigt met \"✓ Je notities zijn bijgewerkt. Start nu een nieuwe sessie\"; daarna `/meter demo off`"
+          "Geen gele waarschuwing: de notities zijn bijgewerkt. `/meter demo here 93` toont nog wel rood; klik daar op Close session: het eindigt met \"✓ Je notities zijn bijgewerkt. Je kunt hier verder\"; daarna `/meter demo off`"
         ],
         [
           "Open een nieuwe sessie in de testmap (die heeft nu CLAUDE.md). Typ `/meter demo here 85`, geef een kleine taak en wacht een minuut zonder te typen",
@@ -635,6 +643,10 @@
         [
           "Typ `/meter demo here 93`, geef een kleine taak, wacht een minuut",
           "Close session loopt nog één keer vanzelf; daarna niet meer bij rood. Dan `/meter demo off`"
+        ],
+        [
+          "Typ in dezelfde testmap `/compact` en stuur dan een bericht",
+          "Een melding zegt dat er gecomprimeerd is en dat Claude de notities opnieuw leest; Claude leest eerst CLAUDE.md, MEMORY.md en de laatste sessienotitie en antwoordt dan"
         ],
         [
           "Herhaal de stap met 85 %, maar typ binnen de minuut een nieuw bericht",

@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).parent
 FIG = HERE / "figures"
 UI = json.loads((HERE / "ui_texts.json").read_text(encoding="utf-8"))
-VERSION_LINE = "Session Pilot 2.2.0 · Hans Tandt · hanstandt.be"
+VERSION_LINE = "Session Pilot 2.3.0 · Hans Tandt · hanstandt.be"
 # The translated labels under the bands come from the strip's figure script.
 sys.path.insert(0, str(HERE.parent.parent / "source" / "docs"))
 from make_figures import T, TEXT  # noqa: E402
@@ -216,10 +216,10 @@ def stack(rows):
 # The labels under the yellow and red bands, as the mod advises since 2.2.0 (yellow: update the notes, then carry
 # on here). The strip's labels in make_figures still say "finish the task", so the mod has its own.
 LEVELS = {
-    "en": ("Yellow: from 80 % - update your notes, then carry on", "Red: from 90 % - update your notes, start a new session"),
-    "fr": ("Jaune : dès 80 % - mettez vos notes à jour, puis continuez", "Rouge : dès 90 % - mettez vos notes à jour, démarrez une nouvelle session"),
-    "nl": ("Geel: vanaf 80 % - werk je notities bij, ga dan verder", "Rood: vanaf 90 % - werk je notities bij, start een nieuwe sessie"),
-    "de": ("Gelb: ab 80 % - Notizen aktualisieren, dann weiterarbeiten", "Rot: ab 90 % - Notizen aktualisieren, neue Sitzung starten"),
+    "en": ("Yellow: from 80 % - update your notes, then carry on", "Red: from 90 % - update your notes now, then carry on"),
+    "fr": ("Jaune : dès 80 % - mettez vos notes à jour, puis continuez", "Rouge : dès 90 % - notes à jour maintenant, puis continuez"),
+    "nl": ("Geel: vanaf 80 % - werk je notities bij, ga dan verder", "Rood: vanaf 90 % - werk nu je notities bij, ga dan verder"),
+    "de": ("Gelb: ab 80 % - Notizen aktualisieren, dann weiterarbeiten", "Rot: ab 90 % - Notizen jetzt aktualisieren, dann weiterarbeiten"),
 }
 
 

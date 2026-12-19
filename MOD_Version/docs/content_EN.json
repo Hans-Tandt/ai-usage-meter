@@ -2,8 +2,8 @@
   "meta": {
     "title": "Session Pilot",
     "subtitle": "Your sessions, limits and tokens, inside Claude Code",
-    "version": "Version 2.2.0",
-    "date": "17 December 2026",
+    "version": "Version 2.3.0",
+    "date": "19 December 2026",
     "project": "Session Pilot",
     "tocTitle": "Contents",
     "author": "Hans Tandt"
@@ -220,7 +220,7 @@
       "items": [
         "At yellow (80 %), a second line appears: update your session notes, then you can carry on here.",
         "Click Write session notes. Claude writes down what was done, the decisions, what is still open and the next steps. Then carry on in this session.",
-        "At red (90 %), the line says update your notes and start a new session. Click Close session, then start a new session and let it read the notes (chapter 5). It blinks until the context drops back."
+        "At red (90 %), the line says update your session notes now, then you can carry on here. Click Close session (chapter 5), then carry on in this session. The line blinks until your notes are up to date."
       ]
     },
     {
@@ -230,8 +230,8 @@
     {
       "type": "callout",
       "variant": "tip",
-      "title": "A new session beats Compact",
-      "text": "At red the band also offers Compact. Compaction keeps only a summary of the older conversation, not the details. When you can, write the notes and start a new session instead."
+      "title": "After compaction you can carry on",
+      "text": "Compaction never touches your files, but it keeps only a summary of the older conversation. So after each compaction Session Pilot asks Claude to read CLAUDE.md, MEMORY.md and the latest session note again before it goes on. This costs a few tokens and no extra message. It works in a folder that has one of those files; switch it off with Re-read the notes after compaction in the Settings (chapter 7). A new session is only worth it when the conversation gets long: then every message costs more, and Session Pilot says so."
     },
     {
       "type": "callout",
@@ -285,7 +285,7 @@
       "path": "figures/band-routine_en.png",
       "width": 560,
       "caption": "Figure 2. Close session in the band: first its progress, then the result.",
-      "alt": "Two bands: an orange line \"Closing session… step 3 of 6 · 50%\" with a bar, and a green line \"✓ Your notes are up to date. Carry on here, or start a new session for the next task\"."
+      "alt": "Two bands: an orange line \"Closing session… step 3 of 6 · 50%\" with a bar, and a green line \"✓ Your notes are up to date. You can carry on here\"."
     },
     {
       "type": "table",
@@ -303,12 +303,12 @@
           "Wait: Claude is working through the check."
         ],
         [
-          "✓ Your notes are up to date. Carry on here, or start a new session for the next task",
-          "Everything is saved. Carry on in this session, or start a new one for your next task."
+          "✓ Your notes are up to date. You can carry on here",
+          "Everything is saved. Carry on in this session."
         ],
         [
-          "✓ Your notes are up to date. Start a new session now",
-          "At red the notes are saved too, but compaction is close: start a new session for your next task."
+          "✓ Your notes are up to date. You can carry on here; for your next task a new session uses fewer tokens",
+          "The conversation is long (300,000 tokens or more), so every message costs more. Finish what you are doing, and start your next task in a new session."
         ],
         [
           "✓ Everything is ready to start this session",
@@ -481,6 +481,10 @@
           "On"
         ],
         [
+          "Re-read the notes after compaction",
+          "On"
+        ],
+        [
           "Blink at red",
           "On"
         ],
@@ -604,7 +608,7 @@
         ],
         [
           "`claude plugin list`",
-          "ai-usage-meter@ai-usage-meter, version 2.2.0, enabled. \"userConfig options not yet set\" is normal: every setting has a default."
+          "ai-usage-meter@ai-usage-meter, version 2.3.0, enabled. \"userConfig options not yet set\" is normal: every setting has a default."
         ]
       ]
     },
@@ -670,7 +674,7 @@
         ],
         [
           "`/meter demo here 93`",
-          "Compress red; \"update your notes and start a new session\" blinks; Close session and Compact"
+          "Compress red; \"update your session notes now, then you can carry on here\" blinks; Close session and Compact"
         ],
         [
           "`/meter demo 96`",
@@ -783,6 +787,10 @@
           "On"
         ],
         [
+          "Look at Re-read the notes after compaction",
+          "On"
+        ],
+        [
           "Look at Connectors: hint for unused ones and Connectors: unused after (sessions)",
           "On, and 10"
         ],
@@ -837,7 +845,7 @@
         ],
         [
           "Click Close session (pane, or band at red)",
-          "\"Closing session… step 1 of 6\" up to 6, then \"✓ Your notes are up to date. Carry on here, or start a new session for the next task\""
+          "\"Closing session… step 1 of 6\" up to 6, then \"✓ Your notes are up to date. You can carry on here\""
         ],
         [
           "Look in the test folder",
@@ -845,7 +853,7 @@
         ],
         [
           "Type `/meter demo here 85`, then send a message",
-          "No yellow warning: the notes are up to date. `/meter demo here 93` still shows red; click Close session there: it ends with \"✓ Your notes are up to date. Start a new session now\"; then `/meter demo off`"
+          "No yellow warning: the notes are up to date. `/meter demo here 93` still shows red; click Close session there: it ends with \"✓ Your notes are up to date. You can carry on here\"; then `/meter demo off`"
         ],
         [
           "Open a new session in the test folder (it has CLAUDE.md now). Type `/meter demo here 85`, send a small task, then wait a minute without typing",
@@ -854,6 +862,10 @@
         [
           "Type `/meter demo here 93`, send a small task, wait a minute",
           "Close session runs once more by itself; after that not again at red. Then `/meter demo off`"
+        ],
+        [
+          "In the same test folder, type `/compact`, then send a message",
+          "A message says that compaction ran and Claude reads the notes again; Claude first reads CLAUDE.md, MEMORY.md and the latest session note, then answers"
         ],
         [
           "Repeat the 85 % step, but type a new message within the minute",
@@ -1138,7 +1150,7 @@
     },
     {
       "type": "p",
-      "text": "Version 2.2.0: the notes are updated automatically at yellow and red, two kinds of context warning, the token levels on by default, and the Connectors view. Version 1.7: first manual of the mod. MIT licence, © 2026 Hans Tandt."
+      "text": "Version 2.3.0: after compaction Claude reads the notes again, and a new session is only advised for a long conversation. Version 2.2.0: the notes are updated automatically at yellow and red, two kinds of context warning, the token levels on by default, and the Connectors view. Version 1.7: first manual of the mod. MIT licence, © 2026 Hans Tandt."
     }
   ]
 }

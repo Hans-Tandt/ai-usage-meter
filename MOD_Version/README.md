@@ -4,7 +4,7 @@
 
 > Unofficial community project. Not affiliated with, endorsed by or sponsored by Anthropic. "Claude" is a trademark of Anthropic.
 
-Version 2.2.0 · Made by Hans Tandt · MIT licence · [What's new](CHANGELOG.md)
+Version 2.3.0 · Made by Hans Tandt · MIT licence · [What's new](CHANGELOG.md)
 
 ![The band above the prompt at green, yellow and red](images/band-levels_en.png)
 
@@ -15,7 +15,9 @@ The manual (20–22 pages) is in [`docs/out`](docs/out), as PDF and Word: [Engli
 ## What it shows
 
 - **The band above the prompt**: **Session** (5-hour limit), **Week** and **Compress** (this session's context, measured against the point where compaction starts), each with a bar, the percentage and the time to reset, plus an estimate of how many more turns like the last few fit before compaction. It adds `5h: 100% in 1h 20m` when you are on pace to run out before the reset, `limits updated 1h 10m ago` when the figures are old, and `other: MyProject 92%` when another session on this PC is at red.
-- **The session-notes warnings**: at yellow (80 % of compaction) a second line says `update your session notes, then you can carry on here`, with a **Write session notes** button that asks Claude to write them. At red (90 %) it says `update your notes and start a new session`, offers **Close session** and **Compact**, puts the same words in the status line under the prompt, and blinks until the context drops back. The warning row sits one line below the gauges, so its buttons never overlap them.
+- **The session-notes warnings**: at yellow (80 % of compaction) a second line says `update your session notes, then you can carry on here`, with a **Write session notes** button that asks Claude to write them. At red (90 %) it says `update your session notes now, then you can carry on here`, offers **Close session** and **Compact**, puts the same words in the status line under the prompt, and blinks until your notes are up to date.
+- **Carry on after compaction**: when Claude Code has compacted the conversation, Session Pilot asks Claude to read CLAUDE.md, MEMORY.md and the latest session note again before it goes on. No extra message; only in a folder that has one of those files.
+- **A new session only when it saves tokens**: from 300,000 tokens every message re-sends a long conversation, and only then the mod advises a new session for your next task. The warning row sits one line below the gauges, so its buttons never overlap them.
 - **Notes written for you** (on by default): when a reply ends at yellow, Close session starts by itself after a minute without a new message, and once more at red, so `CLAUDE.md`, `MEMORY.md` and the session notes are up to date before compaction. Only in a folder that already has one of those files.
 - **The details pane** (`/meter`): both limits with reset time and pace, this session's context in tokens, a chart of what the last turns added, compactions and cost, the other live sessions on this PC, and the **Close session**, **Start session**, **Write session notes**, **Compact** and **Hide the band** buttons.
 - **Close session and Start session**: one click runs a full end-of-session or start-of-session routine (see below).
@@ -59,6 +61,7 @@ Open the `/meter` pane (click **Details** in the band) and click **Settings** at
 | Context: yellow and red | 80 % and 90 % of the compaction point |
 | Context: yellow and red from a number of tokens | 300000 and 500000 (0 switches a level off) |
 | Update the notes automatically | on |
+| Re-read the notes after compaction | on |
 | Connectors: hint for unused ones, unused after (sessions) | on, 10 |
 | Cache clock, and the cache lifetime | on, 60 minutes (set 5 with an API key) |
 | Search helpers (Explore) on Haiku | off |
@@ -146,7 +149,7 @@ Two prompts ship inside the mod, in [`prompts/`](prompts): `End_Session_Prompt_v
 - **Close session** (band at red, the `/meter` pane, or `/meter close-session`) sends the end-of-session check: Claude lists what the session did, compares it with `CLAUDE.md`, `MEMORY.md` and the session notes, updates them, and ends with the first message for the next session and the line `You are safe to close this session now` or `!!! It's NOT safe to close this session, risk of losing data !!! – <reason>`.
 - **Start session** (band of a new session before the first message, the `/meter` pane, or `/meter start`; in the desktop app the band only appears after the first message, so type `/meter start` as that first message) sends Prompt 0: Claude finds out whether the project is new, a re-start or broken, reads or creates the files, runs the health check, and ends with `Ready to start: YES` or `NO – <reason>`.
 - **One click does it all.** The mod fills in the project folder (and the task: the hand-over, or "propose the next step from the latest note") and adds a few lines: the click counts as "go"; in a git repository no backup files are made for files git already keeps; Claude reports each step with the mod's own tool `session_progress`; and the status line at the end.
-- **Progress and result in the band:** `Closing session… step 3 of 6 · 50%`, then `✓ Your notes are up to date. Carry on here, or start a new session for the next task` (at red: `✓ Your notes are up to date. Start a new session now`, because compaction is close) or `✓ Everything is ready to start this session`. A NO shows `Not safe to close: <reason>`; a reply that ends without a status line shows `Close session stopped at step 2 of 6`. Green only appears when Claude wrote YES.
+- **Progress and result in the band:** `Closing session… step 3 of 6 · 50%`, then `✓ Your notes are up to date. You can carry on here` (in a long conversation: `✓ Your notes are up to date. You can carry on here; for your next task a new session uses fewer tokens`) or `✓ Everything is ready to start this session`. A NO shows `Not safe to close: <reason>`; a reply that ends without a status line shows `Close session stopped at step 2 of 6`. Green only appears when Claude wrote YES.
 - **The hand-over:** the mod keeps Close session's first message for the next session, per project folder, and Start session sends it along.
 
 The two prompt files are copies of Hans's originals (also free on hanstandt.be as Safe Start); when an original changes, copy it here again.

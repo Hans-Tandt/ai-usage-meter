@@ -9,7 +9,7 @@ import { LANG_NAMES, toLang, tr, type Strings } from './i18n'
 // What the band and the pane draw. Pure functions of plain data: every surface (terminal, desktop) gets the same tree.
 
 // Shown on the last line of the pane. Raise it together with the version in plugin.json.
-export const VERSION = '2.2.0'
+export const VERSION = '2.3.0'
 
 // Svg is there on the desktop app, VS Code and mobile; the terminal draws the bars with line characters.
 export type Kit = Pick<Elements['desktop'], 'Box' | 'Text' | 'Button'> & { Svg?: Elements['desktop']['Svg'] }
@@ -28,6 +28,7 @@ export type View = {
   blinkOff: boolean
   routine: Routine | null
   notesDone: boolean // Close session finished with YES at this context level: no yellow warning until red
+  notesAtRed: boolean // and it did so at red: no compaction warning any more
   prompted: boolean
   robot: { state: RobotState; n: number; model: RobotModel; effort: number; px: number } | null // null: switched off in /config
   modelName: string | null // the model and effort as Claude Code reports them (for the pane)
@@ -102,10 +103,9 @@ export function contextLevel(s: MeterSettings, pct: number, used?: number) {
   return Math.max(byPct, tokenLevel(s, used))
 }
 
-// Red now (by % or by tokens)? After Close session at red the notes are safe, but the session should
-// still end: compaction is close and the conversation is large, so the result says "start a new session".
-export function isRed(s: MeterSettings, c: ContextInfo | null | undefined) {
-  return c?.toCompact !== undefined && contextLevel(s, c.toCompact, c.tokens) === 2
+// A long conversation (the token levels)? Only then is a new session worth advising: every message re-sends it all.
+export function isLong(s: MeterSettings, c: ContextInfo | null | undefined) {
+  return tokenLevel(s, c?.tokens) > 0
 }
 
 export function tokenLevel(s: MeterSettings, used?: number) {
@@ -375,23 +375,26 @@ function spark(kit: Kit, turns: number[], fill: string) {
   return <Text color={fill}>{d.map(x => SPARK[Math.min(7, Math.floor((x / max) * 7.99))]).join('')}</Text>
 }
 
-// The warning line for the context of this session, or undefined below the yellow level.
-// Two reasons, two messages. Near the compaction point: update the notes (at red also start a new session).
-// A large conversation (the token levels): every message re-sends it all, so start a new session at the next
-// task. When both are at the same level, compaction is the more urgent. After Close session said YES the
-// notes are up to date: no yellow warning until red (`notesDone`).
+// The warning line for the context of this session, or undefined when there is nothing to do.
+// Two reasons, two messages. Near the compaction point: update the notes, then carry on here (after compaction
+// Claude re-reads them). A large conversation (the token levels): every message re-sends it all, so start a new
+// session; only this one advises that. After Close session said YES the notes are up to date: no compaction
+// warning until red (`notesDone`), and none at all once they were written at red (`notesAtRed`).
 export function contextMessage(v: View) {
   const c = v.context
   if (!c || c.toCompact === undefined) return undefined
   const s = v.settings
-  const level = contextLevel(s, c.toCompact, c.tokens)
-  if (level === 0 || (level === 1 && v.notesDone)) return undefined
   const { L } = texts(v)
   const byPct = c.toCompact >= s.sessLevel2 ? 2 : c.toCompact >= s.sessLevel1 ? 1 : 0
-  const byTokens = byPct < level && c.tokens !== undefined
-  const what = byTokens ? L.tokensWhat(tokens(c.tokens ?? 0)) : L.toCompaction(c.toCompact)
-  const advice = byTokens ? (level === 2 ? L.tokRed : L.tokYellow) : level === 2 ? L.startNew : L.finishTask
-  return { level, byTokens, text: `${what}${L.colon}${advice}` }
+  const byTokens = tokenLevel(s, c.tokens)
+  const pctOpen = byPct > 0 && !v.notesAtRed && !(byPct === 1 && v.notesDone)
+  if (pctOpen && byPct >= byTokens) {
+    return { level: byPct, byTokens: false, text: `${L.toCompaction(c.toCompact)}${L.colon}${byPct === 2 ? L.notesNow : L.finishTask}` }
+  }
+  if (byTokens === 2 || (byTokens === 1 && !v.notesDone)) {
+    return { level: byTokens, byTokens: true, text: `${L.tokensWhat(tokens(c.tokens ?? 0))}${L.colon}${byTokens === 2 ? L.tokRed : L.tokYellow}` }
+  }
+  return undefined
 }
 
 function redOther(v: View) {
@@ -419,7 +422,7 @@ export function routineLine(v: View) {
       return {
         color: s.colorOk,
         pct: undefined,
-        text: r.task === 'close' ? (isRed(s, v.context) ? L.safeToEndRed : L.safeToEnd) : L.readyToStart,
+        text: r.task === 'close' ? (isLong(s, v.context) ? L.safeToEndLong : L.safeToEnd) : L.readyToStart,
       }
     case 'failed':
       return {

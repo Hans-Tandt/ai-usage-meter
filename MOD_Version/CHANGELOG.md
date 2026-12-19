@@ -3,6 +3,24 @@
 Newest version on top. How to update: unzip the new version over your mod folder, then quit and restart
 Claude Code. Your settings stay.
 
+## 2.3.0 · 19 December 2026
+
+**New**
+- **Carry on after compaction.** When Claude Code has compacted the conversation, Session Pilot asks Claude to read
+  CLAUDE.md, MEMORY.md and the latest session note again before it goes on, also in the middle of a task. It costs
+  no extra message. Only in a folder that has one of those files. Switch it off under **Settings**:
+  *Re-read the notes after compaction*.
+
+**Changed**
+- **A new session is only advised when it saves tokens**: in a long conversation, from 300,000 tokens. Near the
+  compaction point the red warning now says "update your session notes now, then you can carry on here", and Close
+  session ends with "✓ Your notes are up to date. You can carry on here".
+- **Calm after your notes, also at red.** Once Close session has run at red, the warning and the blinking stop.
+
+**Fixed**
+- The pane counted a compaction, and showed its message, when Claude Code only prepared a summary in advance or when
+  a helper agent compacted its own conversation.
+
 ## 2.2.0 · 17 December 2026
 
 **New**

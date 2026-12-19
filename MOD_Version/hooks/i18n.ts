@@ -29,7 +29,7 @@ export type Strings = {
   // the context warning (band, pane, status line, message)
   tokensWhat: (n: string) => string
   toCompaction: (pct: number) => string
-  startNew: string // near compaction, red
+  notesNow: string // near compaction, red
   finishTask: string // near compaction, yellow
   tokYellow: string // a large conversation (token level), yellow
   tokRed: string // a large conversation (token level), red
@@ -39,7 +39,7 @@ export type Strings = {
   waiting: (name: string) => string
   step: (name: string, step: number, total: number, pct: number, note?: string) => string
   safeToEnd: string
-  safeToEndRed: string // Close session done while the context is red: start a new session
+  safeToEndLong: string // the same in a long conversation (token level): a new session for the next task saves tokens
   readyToStart: string
   notSafe: string
   notReady: string
@@ -129,7 +129,7 @@ export type Strings = {
   routineBusy: string
   promptMissing: (file: string) => string
   promptRefused: string
-  routineDone: (close: boolean, red?: boolean) => string
+  routineDone: (close: boolean, long?: boolean) => string
   autoNotesStart: (pct: number) => string // the automatic notes begin
   routineNotDone: (what: string, reason: string) => string
   limitReset: (name: string, pct: number) => string
@@ -137,6 +137,7 @@ export type Strings = {
   limitName: (kind: 'five_hour' | 'seven_day') => string
   bandHidden: string
   compactionRan: string
+  compactionReread: string // the same, when Claude reads the notes again
   sent: (task: string) => string
   paneClosed: string
   paneOpened: string
@@ -170,7 +171,7 @@ const EN: Strings = {
   htmlOffer: (name, update) => (update ? `Update the HTML version of ${name}?` : `An HTML version of ${name}?`),
   tokensWhat: n => `${n} tokens`,
   toCompaction: pct => `${pct}% to compaction`,
-  startNew: 'update your notes and start a new session',
+  notesNow: 'update your session notes now, then you can carry on here',
   finishTask: 'update your session notes, then you can carry on here',
   tokYellow: 'each message re-sends them all, so start a new session at your next task',
   tokRed: 'each message re-sends them all, so update your notes and start a new session',
@@ -178,8 +179,8 @@ const EN: Strings = {
   preparing: 'Preparing session',
   waiting: name => `${name}: waiting for Claude to finish the current reply…`,
   step: (name, step, total, pct, note) => `${name}… step ${step} of ${total} · ${pct}%${note ? ` · ${note}` : ''}`,
-  safeToEnd: '✓ Your notes are up to date. Carry on here, or start a new session for the next task',
-  safeToEndRed: '✓ Your notes are up to date. Start a new session now',
+  safeToEnd: '✓ Your notes are up to date. You can carry on here',
+  safeToEndLong: '✓ Your notes are up to date. You can carry on here; for your next task a new session uses fewer tokens',
   readyToStart: '✓ Everything is ready to start this session',
   notSafe: "It's NOT safe to close this session",
   notReady: 'Not ready to start',
@@ -204,7 +205,7 @@ const EN: Strings = {
   compacted: (n, at) => `Compacted ${n}× in this session, last at ${at}`,
   notCompacted: 'Not compacted yet in this session',
   cost: usd => `  ·  cost so far $${usd} (API prices)`,
-  warnRedHelp: 'After compaction Claude keeps only a summary of the older conversation. Write down what matters, then start a new session.',
+  warnRedHelp: 'After compaction Claude keeps only a summary of the older conversation. Write down what matters now; then you can carry on in this session.',
   warnYellowHelp: 'Write down what was done, the decisions and the next steps. Once the notes are up to date you can carry on in this session.',
   warnTokenHelp: 'Every message sends the whole conversation again, so a long session uses your limits faster. Start a new session when you begin your next task.',
   sessionHeader: 'Session',
@@ -270,6 +271,7 @@ const EN: Strings = {
     notifyReset: 'Message when a limit resets',
     notifyCompaction: 'Message when compaction has run',
     autoNotes: 'Update the notes automatically',
+    rereadNotes: 'Re-read the notes after compaction',
     blink: 'Blink at red',
     robot: 'Little robot in the band',
     robotPerModel: 'Robot: a different robot for each model',
@@ -299,13 +301,14 @@ const EN: Strings = {
   promptMissing: file => `the prompt file ${file} is missing or has no prompt block.`,
   promptRefused: 'Claude Code did not take the prompt. Try again when Claude is idle.',
   autoNotesStart: pct => `${pct}% to compaction: updating your notes automatically (Close session)`,
-  routineDone: (close, red) => (close ? (red ? 'your notes are up to date. Start a new session now.' : 'your notes are up to date. Carry on here, or start a new session for the next task.') : 'everything is ready to start this session.'),
+  routineDone: (close, long) => (close ? (long ? 'your notes are up to date. You can carry on here; for your next task a new session uses fewer tokens.' : 'your notes are up to date. You can carry on here.') : 'everything is ready to start this session.'),
   routineNotDone: (what, reason) => `${what}: ${reason}. Check Claude's reply.`,
   limitReset: (name, pct) => `the ${name} has reset (${pct}% used).`,
   limitAt: (name, pct, red) => `${name} at ${pct}%.${red ? ' Finish what you are doing.' : ''}`,
   limitName: kind => (kind === 'five_hour' ? '5-hour limit' : 'weekly limit'),
   bandHidden: 'band hidden. /meter band on shows it again.',
   compactionRan: 'compaction ran. Older parts of this conversation are now a summary: check that paths, rules and decisions are still right.',
+  compactionReread: 'compaction ran. Claude now reads CLAUDE.md, MEMORY.md and the latest session note again, so you can carry on here.',
   sent: task => `${task} sent. The band shows its progress.`,
   paneClosed: 'pane closed.',
   paneOpened: 'pane opened.',
@@ -339,7 +342,7 @@ const NL: Strings = {
   htmlOffer: (name, update) => (update ? `De HTML-versie van ${name} bijwerken?` : `Een HTML-versie van ${name}?`),
   tokensWhat: n => `${n} tokens`,
   toCompaction: pct => `${pct}% tot comprimeren`,
-  startNew: 'werk je notities bij en start een nieuwe sessie',
+  notesNow: 'werk nu je sessienotities bij, daarna kun je hier verder',
   finishTask: 'werk je sessienotities bij, daarna kun je hier verder',
   tokYellow: 'elk bericht stuurt ze allemaal opnieuw, start dus een nieuwe sessie bij je volgende taak',
   tokRed: 'elk bericht stuurt ze allemaal opnieuw, werk dus je notities bij en start een nieuwe sessie',
@@ -347,8 +350,8 @@ const NL: Strings = {
   preparing: 'Sessie voorbereiden',
   waiting: name => `${name}: wacht tot Claude het huidige antwoord afmaakt…`,
   step: (name, step, total, pct, note) => `${name}… stap ${step} van ${total} · ${pct}%${note ? ` · ${note}` : ''}`,
-  safeToEnd: '✓ Je notities zijn bijgewerkt. Ga hier verder, of start een nieuwe sessie voor de volgende taak',
-  safeToEndRed: '✓ Je notities zijn bijgewerkt. Start nu een nieuwe sessie',
+  safeToEnd: '✓ Je notities zijn bijgewerkt. Je kunt hier verder',
+  safeToEndLong: '✓ Je notities zijn bijgewerkt. Je kunt hier verder; voor je volgende taak verbruikt een nieuwe sessie minder tokens',
   readyToStart: '✓ Alles is klaar om deze sessie te starten',
   notSafe: 'Deze sessie afsluiten is NIET veilig',
   notReady: 'Niet klaar om te starten',
@@ -373,7 +376,7 @@ const NL: Strings = {
   compacted: (n, at) => `${n}× gecomprimeerd in deze sessie, laatst om ${at}`,
   notCompacted: 'Nog niet gecomprimeerd in deze sessie',
   cost: usd => `  ·  kosten tot nu $${usd} (API-prijzen)`,
-  warnRedHelp: 'Na het comprimeren houdt Claude alleen een samenvatting van het oudere gesprek. Schrijf op wat belangrijk is en start dan een nieuwe sessie.',
+  warnRedHelp: 'Na het comprimeren houdt Claude alleen een samenvatting van het oudere gesprek. Schrijf nu op wat belangrijk is; daarna kun je in deze sessie verder.',
   warnYellowHelp: 'Schrijf op wat er gedaan is, de beslissingen en de volgende stappen. Zodra de notities bijgewerkt zijn, kun je in deze sessie verder.',
   warnTokenHelp: 'Elk bericht stuurt het hele gesprek opnieuw, dus een lange sessie verbruikt je limieten sneller. Start een nieuwe sessie wanneer je aan je volgende taak begint.',
   sessionHeader: 'Sessie',
@@ -439,6 +442,7 @@ const NL: Strings = {
     notifyReset: 'Melding als een limiet gereset is',
     notifyCompaction: 'Melding na het comprimeren',
     autoNotes: 'Notities automatisch bijwerken',
+    rereadNotes: 'Notities opnieuw lezen na het comprimeren',
     blink: 'Knipperen bij rood',
     robot: 'Robotje in de band',
     robotPerModel: 'Robot: een robotje per model',
@@ -468,13 +472,14 @@ const NL: Strings = {
   promptMissing: file => `het promptbestand ${file} ontbreekt of heeft geen promptblok.`,
   promptRefused: 'Claude Code nam de prompt niet aan. Probeer opnieuw als Claude niets doet.',
   autoNotesStart: pct => `${pct}% tot comprimeren: je notities worden automatisch bijgewerkt (Close session)`,
-  routineDone: (close, red) => (close ? (red ? 'je notities zijn bijgewerkt. Start nu een nieuwe sessie.' : 'je notities zijn bijgewerkt. Ga hier verder, of start een nieuwe sessie voor de volgende taak.') : 'alles is klaar om deze sessie te starten.'),
+  routineDone: (close, long) => (close ? (long ? 'je notities zijn bijgewerkt. Je kunt hier verder; voor je volgende taak verbruikt een nieuwe sessie minder tokens.' : 'je notities zijn bijgewerkt. Je kunt hier verder.') : 'alles is klaar om deze sessie te starten.'),
   routineNotDone: (what, reason) => `${what}: ${reason}. Bekijk het antwoord van Claude.`,
   limitReset: (name, pct) => `de ${name} is gereset (${pct}% gebruikt).`,
   limitAt: (name, pct, red) => `${name} op ${pct}%.${red ? ' Rond af waar je mee bezig bent.' : ''}`,
   limitName: kind => (kind === 'five_hour' ? 'limiet van 5 uur' : 'weeklimiet'),
   bandHidden: 'band verborgen. /meter band on toont hem weer.',
   compactionRan: 'er is gecomprimeerd. Oudere delen van dit gesprek zijn nu een samenvatting: controleer of paden, regels en beslissingen nog kloppen.',
+  compactionReread: 'er is gecomprimeerd. Claude leest nu CLAUDE.md, MEMORY.md en de laatste sessienotitie opnieuw, dus je kunt hier verder.',
   sent: task => `${task} verstuurd. De band toont de voortgang.`,
   paneClosed: 'paneel gesloten.',
   paneOpened: 'paneel geopend.',
@@ -508,7 +513,7 @@ const FR: Strings = {
   htmlOffer: (name, update) => (update ? `Mettre à jour la version HTML de ${name} ?` : `Une version HTML de ${name} ?`),
   tokensWhat: n => `${n} tokens`,
   toCompaction: pct => `${pct} % avant la compaction`,
-  startNew: 'mettez à jour vos notes et démarrez une nouvelle session',
+  notesNow: 'mettez à jour vos notes de session maintenant, puis vous pouvez continuer ici',
   finishTask: 'mettez à jour vos notes de session, puis vous pouvez continuer ici',
   tokYellow: 'chaque message les renvoie tous, démarrez donc une nouvelle session à votre prochaine tâche',
   tokRed: 'chaque message les renvoie tous, mettez donc à jour vos notes et démarrez une nouvelle session',
@@ -516,8 +521,8 @@ const FR: Strings = {
   preparing: 'Préparation de la session',
   waiting: name => `${name} : attente de la fin de la réponse en cours de Claude…`,
   step: (name, step, total, pct, note) => `${name}… étape ${step} sur ${total} · ${pct} %${note ? ` · ${note}` : ''}`,
-  safeToEnd: '✓ Vos notes sont à jour. Continuez ici, ou démarrez une nouvelle session pour la prochaine tâche',
-  safeToEndRed: '✓ Vos notes sont à jour. Démarrez maintenant une nouvelle session',
+  safeToEnd: '✓ Vos notes sont à jour. Vous pouvez continuer ici',
+  safeToEndLong: '✓ Vos notes sont à jour. Vous pouvez continuer ici ; pour votre prochaine tâche, une nouvelle session consomme moins de tokens',
   readyToStart: '✓ Tout est prêt pour démarrer cette session',
   notSafe: "Il n'est PAS sûr de fermer cette session",
   notReady: 'Pas prêt à démarrer',
@@ -542,7 +547,7 @@ const FR: Strings = {
   compacted: (n, at) => `Compacté ${n}× dans cette session, la dernière fois à ${at}`,
   notCompacted: 'Pas encore compacté dans cette session',
   cost: usd => `  ·  coût jusqu'ici ${usd} $ (prix API)`,
-  warnRedHelp: "Après la compaction, Claude ne garde qu'un résumé de l'ancienne conversation. Notez ce qui compte, puis démarrez une nouvelle session.",
+  warnRedHelp: "Après la compaction, Claude ne garde qu'un résumé de l'ancienne conversation. Notez maintenant ce qui compte ; ensuite, vous pouvez continuer dans cette session.",
   warnYellowHelp: 'Notez ce qui a été fait, les décisions et les prochaines étapes. Une fois les notes à jour, vous pouvez continuer dans cette session.',
   warnTokenHelp: 'Chaque message renvoie toute la conversation, donc une longue session consomme vos limites plus vite. Démarrez une nouvelle session quand vous commencez votre prochaine tâche.',
   sessionHeader: 'Session',
@@ -608,6 +613,7 @@ const FR: Strings = {
     notifyReset: "Message à la remise à zéro d'une limite",
     notifyCompaction: 'Message après une compaction',
     autoNotes: 'Mettre à jour les notes automatiquement',
+    rereadNotes: 'Relire les notes après une compaction',
     blink: 'Clignoter au rouge',
     robot: 'Petit robot dans le bandeau',
     robotPerModel: 'Robot : un robot par modèle',
@@ -637,13 +643,14 @@ const FR: Strings = {
   promptMissing: file => `le fichier de prompt ${file} manque ou n'a pas de bloc de prompt.`,
   promptRefused: "Claude Code n'a pas pris le prompt. Réessayez quand Claude ne fait rien.",
   autoNotesStart: pct => `${pct} % avant la compaction : mise à jour automatique de vos notes (Close session)`,
-  routineDone: (close, red) => (close ? (red ? 'vos notes sont à jour. Démarrez maintenant une nouvelle session.' : 'vos notes sont à jour. Continuez ici, ou démarrez une nouvelle session pour la prochaine tâche.') : 'tout est prêt pour démarrer cette session.'),
+  routineDone: (close, long) => (close ? (long ? 'vos notes sont à jour. Vous pouvez continuer ici ; pour votre prochaine tâche, une nouvelle session consomme moins de tokens.' : 'vos notes sont à jour. Vous pouvez continuer ici.') : 'tout est prêt pour démarrer cette session.'),
   routineNotDone: (what, reason) => `${what} : ${reason}. Vérifiez la réponse de Claude.`,
   limitReset: (name, pct) => `la ${name} est remise à zéro (${pct} % utilisés).`,
   limitAt: (name, pct, red) => `${name} à ${pct} %.${red ? ' Terminez ce que vous faites.' : ''}`,
   limitName: kind => (kind === 'five_hour' ? 'limite de 5 heures' : 'limite de la semaine'),
   bandHidden: 'bandeau masqué. /meter band on le réaffiche.',
   compactionRan: "une compaction a eu lieu. Les anciennes parties de cette conversation sont maintenant un résumé : vérifiez que les chemins, règles et décisions sont toujours justes.",
+  compactionReread: 'une compaction a eu lieu. Claude relit maintenant CLAUDE.md, MEMORY.md et la dernière note de session : vous pouvez continuer ici.',
   sent: task => `${task} envoyé. Le bandeau montre la progression.`,
   paneClosed: 'panneau fermé.',
   paneOpened: 'panneau ouvert.',
@@ -677,7 +684,7 @@ const DE: Strings = {
   htmlOffer: (name, update) => (update ? `Die HTML-Version von ${name} aktualisieren?` : `Eine HTML-Version von ${name}?`),
   tokensWhat: n => `${n} Tokens`,
   toCompaction: pct => `${pct} % bis zur Komprimierung`,
-  startNew: 'aktualisieren Sie Ihre Notizen und starten Sie eine neue Sitzung',
+  notesNow: 'aktualisieren Sie jetzt Ihre Sitzungsnotizen, danach können Sie hier weitermachen',
   finishTask: 'aktualisieren Sie Ihre Sitzungsnotizen, danach können Sie hier weitermachen',
   tokYellow: 'jede Nachricht sendet sie alle erneut, starten Sie also bei Ihrer nächsten Aufgabe eine neue Sitzung',
   tokRed: 'jede Nachricht sendet sie alle erneut, aktualisieren Sie also Ihre Notizen und starten Sie eine neue Sitzung',
@@ -685,8 +692,8 @@ const DE: Strings = {
   preparing: 'Sitzung wird vorbereitet',
   waiting: name => `${name}: wartet, bis Claude die aktuelle Antwort beendet…`,
   step: (name, step, total, pct, note) => `${name}… Schritt ${step} von ${total} · ${pct} %${note ? ` · ${note}` : ''}`,
-  safeToEnd: '✓ Ihre Notizen sind aktuell. Machen Sie hier weiter, oder starten Sie eine neue Sitzung für die nächste Aufgabe',
-  safeToEndRed: '✓ Ihre Notizen sind aktuell. Starten Sie jetzt eine neue Sitzung',
+  safeToEnd: '✓ Ihre Notizen sind aktuell. Sie können hier weitermachen',
+  safeToEndLong: '✓ Ihre Notizen sind aktuell. Sie können hier weitermachen; für Ihre nächste Aufgabe verbraucht eine neue Sitzung weniger Tokens',
   readyToStart: '✓ Alles ist bereit, um diese Sitzung zu starten',
   notSafe: 'Diese Sitzung zu beenden ist NICHT sicher',
   notReady: 'Nicht bereit zum Start',
@@ -711,7 +718,7 @@ const DE: Strings = {
   compacted: (n, at) => `${n}× komprimiert in dieser Sitzung, zuletzt um ${at}`,
   notCompacted: 'In dieser Sitzung noch nicht komprimiert',
   cost: usd => `  ·  Kosten bisher ${usd} $ (API-Preise)`,
-  warnRedHelp: 'Nach dem Komprimieren behält Claude nur eine Zusammenfassung des älteren Gesprächs. Schreiben Sie auf, was wichtig ist, und starten Sie dann eine neue Sitzung.',
+  warnRedHelp: 'Nach dem Komprimieren behält Claude nur eine Zusammenfassung des älteren Gesprächs. Schreiben Sie jetzt auf, was wichtig ist; danach können Sie in dieser Sitzung weitermachen.',
   warnYellowHelp: 'Schreiben Sie auf, was erledigt ist, die Entscheidungen und die nächsten Schritte. Sobald die Notizen aktuell sind, können Sie in dieser Sitzung weitermachen.',
   warnTokenHelp: 'Jede Nachricht sendet das ganze Gespräch erneut, eine lange Sitzung verbraucht Ihre Limits also schneller. Starten Sie eine neue Sitzung, wenn Sie Ihre nächste Aufgabe beginnen.',
   sessionHeader: 'Sitzung',
@@ -777,6 +784,7 @@ const DE: Strings = {
     notifyReset: 'Meldung beim Zurücksetzen eines Limits',
     notifyCompaction: 'Meldung nach einer Komprimierung',
     autoNotes: 'Notizen automatisch aktualisieren',
+    rereadNotes: 'Notizen nach einer Komprimierung erneut lesen',
     blink: 'Bei Rot blinken',
     robot: 'Kleiner Roboter im Band',
     robotPerModel: 'Roboter: ein Roboter pro Modell',
@@ -806,13 +814,14 @@ const DE: Strings = {
   promptMissing: file => `die Prompt-Datei ${file} fehlt oder hat keinen Prompt-Block.`,
   promptRefused: 'Claude Code hat den Prompt nicht angenommen. Versuchen Sie es erneut, wenn Claude untätig ist.',
   autoNotesStart: pct => `${pct} % bis zur Komprimierung: Ihre Notizen werden automatisch aktualisiert (Close session)`,
-  routineDone: (close, red) => (close ? (red ? 'Ihre Notizen sind aktuell. Starten Sie jetzt eine neue Sitzung.' : 'Ihre Notizen sind aktuell. Machen Sie hier weiter, oder starten Sie eine neue Sitzung für die nächste Aufgabe.') : 'alles ist bereit, um diese Sitzung zu starten.'),
+  routineDone: (close, long) => (close ? (long ? 'Ihre Notizen sind aktuell. Sie können hier weitermachen; für Ihre nächste Aufgabe verbraucht eine neue Sitzung weniger Tokens.' : 'Ihre Notizen sind aktuell. Sie können hier weitermachen.') : 'alles ist bereit, um diese Sitzung zu starten.'),
   routineNotDone: (what, reason) => `${what}: ${reason}. Prüfen Sie Claudes Antwort.`,
   limitReset: (name, pct) => `das ${name} wurde zurückgesetzt (${pct} % verbraucht).`,
   limitAt: (name, pct, red) => `${name} bei ${pct} %.${red ? ' Schließen Sie ab, woran Sie arbeiten.' : ''}`,
   limitName: kind => (kind === 'five_hour' ? '5-Stunden-Limit' : 'Wochenlimit'),
   bandHidden: 'Band ausgeblendet. /meter band on zeigt es wieder.',
   compactionRan: 'eine Komprimierung lief. Ältere Teile dieses Gesprächs sind jetzt eine Zusammenfassung: Prüfen Sie, ob Pfade, Regeln und Entscheidungen noch stimmen.',
+  compactionReread: 'eine Komprimierung lief. Claude liest jetzt CLAUDE.md, MEMORY.md und die letzte Sitzungsnotiz erneut, Sie können also hier weitermachen.',
   sent: task => `${task} gesendet. Das Band zeigt den Fortschritt.`,
   paneClosed: 'Bereich geschlossen.',
   paneOpened: 'Bereich geöffnet.',
