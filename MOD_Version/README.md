@@ -10,7 +10,7 @@ Version 2.3.0 · Made by Hans Tandt · MIT licence · [What's new](CHANGELOG.md)
 
 ## Manual
 
-The manual (20–22 pages) is in [`docs/out`](docs/out), as PDF and Word: [English](docs/out/Session_Pilot_Manual_EN.pdf) · [Français](docs/out/Session_Pilot_Manual_FR.pdf) · [Nederlands](docs/out/Session_Pilot_Manual_NL.pdf) · [Deutsch](docs/out/Session_Pilot_Manual_DE.pdf). Its text is in `docs/text_XX.json`; `py docs/make_content.py` turns it into `docs/content_XX.json`, which the general-report-builder skill builds into the PDF and Word files.
+The manual (20–23 pages) is in [`docs/out`](docs/out), as PDF and Word: [English](docs/out/Session_Pilot_Manual_EN.pdf) · [Français](docs/out/Session_Pilot_Manual_FR.pdf) · [Nederlands](docs/out/Session_Pilot_Manual_NL.pdf) · [Deutsch](docs/out/Session_Pilot_Manual_DE.pdf). Its text is in `docs/text_XX.json`; `py docs/make_content.py` turns it into `docs/content_XX.json`, which the general-report-builder skill builds into the PDF and Word files.
 
 ## What it shows
 
